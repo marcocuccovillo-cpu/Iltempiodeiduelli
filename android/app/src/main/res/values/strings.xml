@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ladder</string>
+    <string name="host">marcocuccovillo-cpu.github.io</string>
+    <string name="launch_url">https://marcocuccovillo-cpu.github.io/Iltempiodeiduelli/index.html</string>
+    <string name="asset_statements" translatable="false">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": { \"namespace\": \"web\", \"site\": \"https://marcocuccovillo-cpu.github.io\" } }]</string>
+</resources>

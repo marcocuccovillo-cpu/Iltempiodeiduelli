@@ -1,5 +1,5 @@
 /* Il Tempio Dei Duelli — service worker: guscio offline. Rete per prima (gli aggiornamenti arrivano subito), cache solo se si è offline. Tutti i file stanno nella stessa cartella. */
-const CACHE="tempio-v93";
+const CACHE="tempio-v94";
 const CORE=["index.html","faq.html","gestisci-torneo.html","match-pro.html","deck-analyzer.html","duel-simulator.html","tempio.css?v=13","tempio.js?v=18","tempio-condividi.js?v=1","ladder-logo.svg?v=1","tempio-mark.png","icon-192.png?v=3","manifest.webmanifest"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))));self.clients.claim()});
@@ -9,8 +9,8 @@ self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET"||new URL
 
 /* Notifiche push (migrazione 009): la Edge Function send-push invia un messaggio cifrato {title, body, url, tag}. */
 self.addEventListener("push",e=>{let d={};try{d=e.data?e.data.json():{}}catch(_){d={body:e.data?e.data.text():""}}
- e.waitUntil(self.registration.showNotification(d.title||"Il Tempio Dei Duelli",{body:d.body||"",icon:"icon-192.png?v=2",badge:"icon-192.png?v=2",tag:d.tag||undefined,data:{url:d.url||"black-market.html#/notifiche"}}))});
+ e.waitUntil(self.registration.showNotification(d.title||"Ladder del Tempio",{body:d.body||"",icon:"icon-192.png?v=3",badge:"icon-192.png?v=3",tag:d.tag||undefined,data:{url:d.url||"index.html#/sfide"}}))});
 self.addEventListener("notificationclick",e=>{e.notification.close();
- const raw=(e.notification.data&&e.notification.data.url)||"black-market.html#/notifiche";let u;try{u=new URL(raw,self.registration.scope)}catch(_){u=new URL("black-market.html#/notifiche",self.registration.scope)}
- if(u.origin!==self.location.origin)u=new URL("black-market.html#/notifiche",self.registration.scope);   // si aprono solo pagine del sito
+ const raw=(e.notification.data&&e.notification.data.url)||"index.html#/sfide";let u;try{u=new URL(raw,self.registration.scope)}catch(_){u=new URL("index.html#/sfide",self.registration.scope)}
+ if(u.origin!==self.location.origin)u=new URL("index.html#/sfide",self.registration.scope);   // si aprono solo pagine del sito
  e.waitUntil(clients.matchAll({type:"window",includeUncontrolled:true}).then(l=>{for(const c of l){if(c.url.split("#")[0]===u.href.split("#")[0]){return (c.navigate?c.navigate(u.href).catch(()=>null):Promise.resolve()).then(()=>c.focus())}}return clients.openWindow(u.href)}))});

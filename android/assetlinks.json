@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "it.tempiodeiduelli.ladder",
+    "sha256_cert_fingerprints": ["12:E6:7A:49:D1:05:CB:2A:CE:71:EF:66:85:B1:07:4D:A5:60:C0:31:B7:EB:34:E8:B6:ED:55:CE:E4:6B:63:49"]
+  }
+}]

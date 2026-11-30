@@ -10,3 +10,9 @@ Tutti i BC passano dal registro contabile; interruttori e valori del gioco in Bl
 Le regole spiegate agli utenti stanno solo in `faq.html`: aggiornala quando cambia un gioco.
 Dopo ogni modifica alzare il numero `?v=` dei file cambiati e `CACHE` in `sw.js`, così i telefoni scaricano la versione nuova.
 Grafica: palette «Notte Arcana» (indaco #0c0a1d, viola #8b6bff, magenta #ff4fa3, oro #f5b942 per primo posto e BC); logo `ladder-logo.svg`, da cui sono generate le icone PNG e `og-tempio.jpg`.
+
+## App Android (APK)
+`android/` è una Trusted Web Activity: l'app «Ladder» apre `https://marcocuccovillo-cpu.github.io/Iltempiodeiduelli/index.html` dentro Chrome a schermo intero; le notifiche push del sito arrivano come notifiche dell'app e l'app si aggiorna da sola quando si pubblica il sito.
+- Si costruisce su GitHub: Actions › **APK Android** › Run workflow (parte anche da solo quando cambia `android/`). Il file `.apk` si scarica dal riepilogo dell'esecuzione (Artifacts) e, sul ramo `main` con la chiave configurata, dalla pagina **Releases**.
+- Chiave di firma: quattro secrets del repository (Settings › Secrets and variables › Actions): `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. Senza, esce un APK «-prova» con chiave temporanea, che non si può aggiornare. Conservare la chiave: senza non si pubblicano più aggiornamenti.
+- Barra dell'indirizzo: per nasconderla Android deve verificare il dominio. Il file `android/assetlinks.json` va pubblicato in `https://marcocuccovillo-cpu.github.io/.well-known/assetlinks.json`, cioè nel repository `marcocuccovillo-cpu.github.io` (cartella `.well-known`, con un file `.nojekyll` nella radice). Finché manca, l'app funziona ma mostra in alto una barra con l'indirizzo.

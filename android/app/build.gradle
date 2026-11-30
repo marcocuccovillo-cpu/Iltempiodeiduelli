@@ -1,0 +1,43 @@
+// App Android "Ladder del Tempio": una Trusted Web Activity che apre il sito pubblicato su GitHub Pages dentro Chrome,
+// a schermo intero. Le notifiche push del sito arrivano come notifiche dell'app. Si costruisce con il workflow
+// .github/workflows/apk.yml (non serve Android Studio).
+plugins { id 'com.android.application' }
+
+def env = System.getenv()
+def ver = (env.APP_VERSION_CODE ?: '1') as int
+
+android {
+    namespace 'it.tempiodeiduelli.ladder'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'it.tempiodeiduelli.ladder'
+        minSdk 21
+        targetSdk 34
+        versionCode ver
+        versionName "1.0.${ver}"
+    }
+    signingConfigs {
+        release {
+            if (env.KEYSTORE_FILE) {
+                storeFile file(env.KEYSTORE_FILE)
+                storePassword env.KEYSTORE_PASSWORD
+                keyAlias env.KEY_ALIAS
+                keyPassword env.KEY_PASSWORD
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig env.KEYSTORE_FILE ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}
