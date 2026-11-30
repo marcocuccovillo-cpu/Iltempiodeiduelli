@@ -26,6 +26,13 @@ a{color:inherit}button{font:inherit;color:inherit}
 .bc{text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;background:linear-gradient(135deg,rgba(232,184,74,.18),rgba(232,184,74,.06));border:1px solid rgba(232,184,74,.35);font-weight:800;color:var(--gold2);font-size:.9rem;white-space:nowrap}
 .bell{position:relative;width:40px;height:40px;border-radius:12px;border:1px solid var(--line2);background:var(--surf);display:grid;place-items:center;font-size:1.05rem;cursor:pointer}
 .bell b{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--mag);color:#fff;font-size:.66rem;display:grid;place-items:center;border:2px solid var(--bg)}
+.np{position:fixed;z-index:55;top:calc(64px + env(safe-area-inset-top));right:max(12px,calc((100vw - 560px) / 2 + 12px));width:min(380px,calc(100vw - 24px));max-height:min(72vh,560px);display:flex;flex-direction:column;background:var(--surf);border:1px solid var(--line2);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.6);overflow:hidden;transform-origin:top right;animation:npIn .16s ease-out}
+@keyframes npIn{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+.np::before{content:"";position:absolute;top:-7px;right:78px;width:12px;height:12px;background:var(--surf);border-left:1px solid var(--line2);border-top:1px solid var(--line2);transform:rotate(45deg)}
+.np header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}.np header b{flex:1;font:700 1.05rem var(--disp)}
+.np .bd{overflow:auto;flex:1}.np footer{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}.np footer .btn{flex:1}
+.nrow{display:flex;align-items:stretch;border-top:1px solid var(--line)}.nrow:first-child{border-top:0}.nrow .nt{border-top:0}
+.nx{flex:none;width:42px;border:0;background:none;color:var(--mu);font-size:1rem;cursor:pointer}.nx:hover,.nx:focus-visible{color:var(--bad)}
 .nt{display:flex;gap:10px;align-items:flex-start;width:100%;padding:12px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer}.nt:first-child{border-top:0}
 .nt .g{flex:1;min-width:0}.nt b{display:block;font-size:.92rem}.nt span{display:block;color:var(--mu);font-size:.84rem;margin-top:2px}.nt small{display:block;color:var(--mu);font-size:.72rem;margin-top:4px}
 .nt.new{background:linear-gradient(90deg,rgba(255,79,163,.12),transparent)}.nt.new b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mag);margin-left:6px;vertical-align:middle}
@@ -451,19 +458,42 @@ async function saveAvatar(img) {
 }
 
 /* ---------- notifiche ---------- */
+let npEl = null;
+function npClose() { if (npEl) { npEl.remove(); npEl = null; document.removeEventListener('click', npOut, true); document.removeEventListener('keydown', npKey); const b = document.querySelector('.top .bell'); if (b) b.setAttribute('aria-expanded', 'false'); } }
+function npOut(e) { if (npEl && !npEl.contains(e.target) && !e.target.closest('.top .bell')) { e.preventDefault(); e.stopPropagation(); npClose(); } }   // il tocco fuori chiude e basta
+function npKey(e) { if (e.key === 'Escape') { npClose(); const b = document.querySelector('.top .bell'); if (b) b.focus(); } }
 async function notifSheet() {
-  const list = await q(sb.from('notifications').select('id,kind,title,body,url,created_at,read_at').eq('user_id', me.id).order('created_at', { ascending: false }).limit(30)).catch(() => []);
-  sheet(`<h3>Notifiche</h3>${list.length ? `<div class="lst" style="margin-top:10px">${list.map(n => `<button class="nt${n.read_at ? '' : ' new'}" data-nid="${n.id}" data-url="${esc(n.url)}"><span class="g"><b>${esc(n.title)}</b><span>${esc(n.body)}</span><small>${ago(n.created_at)}</small></span></button>`).join('')}</div>` : '<div class="empty" style="margin-top:10px"><b>Nessuna notifica</b>Qui arrivano sfide, risultati da confermare ed esiti.</div>'}
-    <div class="row" style="margin-top:14px">${list.some(n => !n.read_at) ? '<button class="btn" id="nAll">Segna tutte come lette</button>' : ''}<button class="btn" data-close>Chiudi</button></div>
-    <p class="mute small" style="text-align:center;margin:12px 0 0">Vuoi gli avvisi anche ad app chiusa? <a href="#/profilo" data-close>Profilo › Notifiche sul telefono</a></p>`, (pn, close) => {
-    pn.querySelectorAll('[data-nid]').forEach(b => b.onclick = async () => {
-      try { await rpc('notif_mark_read', { p_id: b.dataset.nid }); } catch (e) { }
-      close(); const u = b.dataset.url || '';
-      if (/^index\.html#/.test(u)) { const h = u.slice(u.indexOf('#')); if (location.hash === h) route(); else location.hash = h; } else if (u) location.href = u;
-      loadUnread();
-    });
-    const a = pn.querySelector('#nAll'); if (a) a.onclick = () => busy(a, async () => { await rpc('notif_mark_read', { p_id: null }); close(); toast('Tutte lette.'); loadUnread(); });
+  if (npEl) { npClose(); return; }
+  npEl = document.createElement('div'); npEl.className = 'np'; npEl.setAttribute('role', 'dialog'); npEl.setAttribute('aria-label', 'Notifiche');
+  npEl.innerHTML = '<header><b>Notifiche</b></header><div class="bd"><div class="load" style="padding:30px 0"><div class="spin"></div></div></div>';
+  document.body.appendChild(npEl);
+  const bl = document.querySelector('.top .bell'); if (bl) bl.setAttribute('aria-expanded', 'true');
+  setTimeout(() => { document.addEventListener('click', npOut, true); document.addEventListener('keydown', npKey); }, 0);
+  await npDraw();
+}
+async function npDraw() {
+  if (!npEl) return;
+  const list = await q(sb.from('notifications').select('id,kind,title,body,url,created_at,read_at').eq('user_id', me.id).order('created_at', { ascending: false }).limit(40)).catch(() => []);
+  if (!npEl) return;
+  npEl.innerHTML = `<header><b>Notifiche</b>${list.some(n => !n.read_at) ? '<button class="btn sm" id="nAll">Segna lette</button>' : ''}</header>
+    <div class="bd">${list.length ? list.map(n => `<div class="nrow"><button class="nt${n.read_at ? '' : ' new'}" data-nid="${n.id}" data-url="${esc(n.url)}"><span class="g"><b>${esc(n.title)}</b><span>${esc(n.body)}</span><small>${ago(n.created_at)}</small></span></button><button class="nx" data-del="${n.id}" aria-label="Cancella la notifica">✕</button></div>`).join('')
+      : '<div class="empty" style="margin:14px;border-style:dashed"><b>Nessuna notifica</b>Qui arrivano sfide, risultati da confermare ed esiti.</div>'}</div>
+    <footer>${list.length ? '<button class="btn sm bad" id="nClr">Cancella tutte</button>' : ''}<button class="btn sm" id="nPush">🔔 Sul telefono</button></footer>`;
+  npEl.querySelectorAll('[data-nid]').forEach(b => b.onclick = async () => {
+    try { await rpc('notif_mark_read', { p_id: b.dataset.nid }); } catch (e) { }
+    npClose(); const u = b.dataset.url || '';
+    if (/^index\.html#/.test(u)) { const h = u.slice(u.indexOf('#')); if (location.hash === h) route(); else location.hash = h; } else if (u) location.href = u;
+    loadUnread();
   });
+  // il database cancella solo le notifiche lette: prima si segnano come lette
+  npEl.querySelectorAll('[data-del]').forEach(b => b.onclick = () => busy(b, async () => {
+    await rpc('notif_mark_read', { p_id: b.dataset.del }); await rpc('notif_delete', { p_id: b.dataset.del });
+    const row = b.closest('.nrow'); if (row) row.remove(); loadUnread();
+    if (npEl && !npEl.querySelector('.nrow')) npDraw();
+  }));
+  const all = npEl.querySelector('#nAll'); if (all) all.onclick = () => busy(all, async () => { await rpc('notif_mark_read', { p_id: null }); await loadUnread(); npDraw(); });
+  const clr = npEl.querySelector('#nClr'); if (clr) clr.onclick = () => { if (confirm('Cancellare tutte le notifiche?')) busy(clr, async () => { await rpc('notif_mark_read', { p_id: null }); const n = await rpc('notif_delete', { p_id: null }); await loadUnread(); toast(`${n} ${n === 1 ? 'notifica cancellata' : 'notifiche cancellate'}.`); npDraw(); }); };
+  npEl.querySelector('#nPush').onclick = () => { npClose(); pushSheet(); };
 }
 const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const b64 = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
@@ -497,6 +527,7 @@ const V = { classifica: vClassifica, sfide: vSfide, scommesse: vScommesse, profi
 let routing = 0;
 async function route() {
   if (!me) return;
+  npClose();
   const t = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'classifica', k = V[t] ? t : 'classifica', my = ++routing;
   document.querySelectorAll('.tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.t === k));
   try { await V[k](); } catch (e) { if (my === routing) $app.innerHTML = top('Ladder', 'del Tempio') + `<div class="empty" style="margin-top:20px"><b>Qualcosa è andato storto</b>${esc(e.message)}</div>`; }
