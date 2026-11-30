@@ -2,12 +2,12 @@
    Palette «Ametista»: fondo sempre nero, superfici viola-nero, accento ametista/lilla; oro (Black Credits) e rosso (taglie) restano gli accenti del Black Market.
    Tutti i colori passano da queste variabili: il Black Market (black-market.html) ne ridichiara i valori vecchi nel suo :root, quindi non cambia. */
 :root{
-  --bg:#000;--surf:#0d0a18;--raise:#1b1432;--line:rgba(167,139,250,.2);
-  --tx:#ece8f8;--mu:#a39db8;
-  --ac:#a78bfa;--ac2:#c9b8ff;--cy:#a78bfa;--cy2:#c9b8ff;--on-ac:#120a2b;
-  --ac-rgb:167,139,250;--mu-rgb:163,157,184;--raise-rgb:27,20,50;
-  --inp:#07050f;--inp-rgb:7,5,15;--deep:#05030c;--deep-rgb:5,3,12;--hero-a:#2a1d5c;--hero-b:#0d0a18;--bar-a:#6d28d9;
-  --gold:#e8b84a;--bad:#ff5468;--good:#4ade9b;--warn:#ffd166;
+  --bg:#0c0a1d;--surf:#161333;--raise:#211c45;--line:rgba(180,160,255,.16);
+  --tx:#f1eeff;--mu:#a39cc9;
+  --ac:#8b6bff;--ac2:#c4b3ff;--cy:#8b6bff;--cy2:#c4b3ff;--on-ac:#ffffff;
+  --ac-rgb:139,107,255;--mu-rgb:163,156,201;--raise-rgb:33,28,69;
+  --inp:#100d26;--inp-rgb:16,13,38;--deep:#0a0818;--deep-rgb:10,8,24;--hero-a:#241c52;--hero-b:#161333;--bar-a:#7c5cff;
+  --gold:#f5b942;--bad:#fb7185;--good:#4ade80;--warn:#ffd166;--mag:#ff4fa3;
   --r:14px;--bar-h:0px;--tb-h:0px;--menu-w:240px;
   --disp:Cinzel,"Trajan Pro",Georgia,serif;--ui:Inter,system-ui,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}
