@@ -93,7 +93,8 @@ input.in:focus,textarea.in:focus{border-color:var(--vio2);box-shadow:0 0 0 3px r
 .odd:disabled{cursor:default;opacity:.55}.odd:not(:disabled):active{transform:scale(.97)}
 .bar{height:6px;border-radius:99px;background:var(--bg2);overflow:hidden;display:flex;margin-top:10px}.bar i{display:block;background:linear-gradient(90deg,var(--gold),#f59e0b)}.bar u{display:block;flex:1;background:linear-gradient(90deg,#7c3aed,var(--vio))}
 /* profilo */
-.hero{display:flex;align-items:center;gap:14px;margin-top:18px}.hero h1{margin:0;font:700 1.5rem var(--disp)}.hero .chip{margin-top:4px}
+.hero{display:flex;align-items:center;gap:14px;margin-top:18px}
+.avbtn{position:relative;padding:0;border:0;background:none;cursor:pointer;border-radius:50%}.avbtn>span:last-child{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--raise);border:2px solid var(--bg);font-size:.85rem}.hero h1{margin:0;font:700 1.5rem var(--disp)}.hero .chip{margin-top:4px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
 .stat{padding:14px;border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(180deg,var(--raise),var(--surf))}
 .stat small{display:block;color:var(--mu);font-size:.74rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase}.stat b{display:block;font:700 1.7rem/1.2 var(--disp);margin-top:2px}.stat em{font-style:normal;font-size:.8rem;color:var(--mu)}
@@ -382,7 +383,7 @@ async function vProfilo() {
     const d = pts.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
     return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g${f}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e8b84a" stop-opacity=".35"/><stop offset="1" stop-color="#e8b84a" stop-opacity="0"/></linearGradient></defs><path d="${d} L${W} ${H} L0 ${H}Z" fill="url(#g${f})"/><path d="${d}" fill="none" stroke="#e8b84a" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`; };
   $app.innerHTML = top('Profilo') + `
-    <div class="hero">${av(me.id, 'xl')}<div><h1>${esc(me.nickname)}</h1>${me.role !== 'user' ? `<span class="chip vio">${{ organizer: 'Organizzatore', moderator: 'Moderatore', admin: 'Amministratore' }[me.role]}</span>` : '<span class="chip">Duellante</span>'}</div></div>
+    <div class="hero"><button class="avbtn" data-a="photo" aria-label="Cambia la foto del profilo">${av(me.id, 'xl')}<span aria-hidden="true">📷</span></button><input type="file" id="avf" accept="image/*" hidden><div><h1>${esc(me.nickname)}</h1>${me.role !== 'user' ? `<span class="chip vio">${{ organizer: 'Organizzatore', moderator: 'Moderatore', admin: 'Amministratore' }[me.role]}</span>` : '<span class="chip">Duellante</span>'}</div></div>
     <div class="stats">${FORMATS.map(f => { const s = standing(me.id, f); return `<div class="stat"><small>Elo ${f}</small><b>${s && s.matches ? s.elo : S.ladder_start_elo || 1000}</b><em>${s && s.matches ? `${s.rank}º · ${s.wins}V ${s.draws}P ${s.losses}S` : 'nessuna partita'}</em>${spark(f)}</div>`; }).join('')}</div>
     <div class="stat" style="margin-top:10px;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(232,184,74,.16),var(--surf));border-color:rgba(232,184,74,.35)"><div style="flex:1"><small>Saldo</small><b style="color:var(--gold2)">${num(wallet)} BC</b><em>Black Credits: si vincono in Ladder e con le scommesse. Solo virtuali.</em></div></div>
     ${staff ? `<h2 class="sec">Amministrazione</h2><div class="lst menu">
@@ -423,6 +424,23 @@ function howSheet() {
     <button class="btn full" data-close style="margin-top:16px">Ho capito</button>`);
 }
 
+/* ---------- foto del profilo: ritaglio quadrato 128×128 in JPEG (il database accetta al massimo ~24 KB) ---------- */
+async function toAvatar(file) {
+  let bmp;
+  try { bmp = await createImageBitmap(file); } catch (e) { throw new Error('Formato non supportato: scegli una foto JPG o PNG.'); }
+  const N = 128, c = document.createElement('canvas'); c.width = c.height = N;
+  const side = Math.min(bmp.width, bmp.height), g = c.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, N, N); g.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, N, N);
+  let url = '';
+  for (const qa of [0.85, 0.72, 0.58, 0.45]) { url = c.toDataURL('image/jpeg', qa); if (url.length <= 22000) break; }
+  if (url.length > 22000) throw new Error('Foto troppo complessa: scegline un’altra.');
+  return url;
+}
+async function saveAvatar(img) {
+  await rpc('set_my_avatar_img', { p_img: img });
+  const p = P.get(me.id); if (p) p.avatar_img = img;
+}
+
 /* ---------- navigazione ---------- */
 const V = { classifica: vClassifica, sfide: vSfide, scommesse: vScommesse, profilo: vProfilo };
 let routing = 0;
@@ -448,6 +466,15 @@ document.addEventListener('click', e => {
     confirm: () => busy(a, async () => { const r = await rpc('ladder_confirm', { p_id: m.id }); toast('Risultato confermato: Elo aggiornato.'); await route(); }),
     dispute: () => { const why = prompt('Cosa non torna? Lo leggerà un amministratore.'); if (why && why.trim()) busy(a, async () => { await rpc('ladder_dispute', { p_id: m.id, p_reason: why.trim() }); toast('Risultato contestato: decide un amministratore.'); await route(); }); },
     disputes: disputesSheet, how: howSheet, install: install,
+    photo: () => sheet(`<h3>Foto del profilo</h3><p class="mute small" style="margin:0">La vedono tutti i duellanti in classifica e nelle sfide.</p>
+      <div style="display:flex;justify-content:center;margin:16px 0">${av(me.id, 'xl')}</div>
+      <div class="row"><button class="btn gold" id="phNew">📷 Scegli una foto</button>${(P.get(me.id) || {}).avatar_img ? '<button class="btn bad" id="phDel">Rimuovi</button>' : ''}</div>
+      <button class="btn full" data-close style="margin-top:10px">Chiudi</button>`, (pn, close) => {
+        const f = document.getElementById('avf');
+        pn.querySelector('#phNew').onclick = () => { f.value = ''; f.click(); };
+        f.onchange = () => { const file = f.files[0]; if (file) busy(pn.querySelector('#phNew'), async () => { await saveAvatar(await toAvatar(file)); close(); toast('Foto del profilo aggiornata.'); await route(); }); };
+        const d = pn.querySelector('#phDel'); if (d) d.onclick = () => busy(d, async () => { await saveAvatar(null); close(); toast('Foto rimossa.'); await route(); });
+      }),
     out: async () => { await sb.auth.signOut(); location.hash = ''; location.reload(); }
   };
   if (A[a.dataset.a]) A[a.dataset.a]();
