@@ -78,15 +78,24 @@ window.BM_SWISS = function (BM) {
    <div class="r"><input id="en" placeholder="Nome evento" required minlength="3" maxlength="80" style="flex:1;min-width:200px" aria-label="Nome evento"><input id="ed" type="date" value="${new Date().toISOString().slice(0, 10)}" style="max-width:170px" aria-label="Data di inizio"></div>
    <div class="r"><label for="edu" style="gap:6px">Durata <input id="edu" type="number" min="1" max="90" value="7" required style="max-width:90px"> giorni</label><span class="mute" style="font-size:.88rem">contando il giorno di inizio</span></div>
    <label><input id="esw" type="checkbox" checked> <span><b>Torneo svizzero con lobby</b><small class="mute" style="display:block">I giocatori si iscrivono da soli, tu avvii il torneo e generi i turni; i risultati li registrano i giocatori. Senza la spunta l’evento resta com’era: aggiungi i match a mano.</small></span></label>
+   <label id="enl"><input id="enr" type="checkbox"> <span><b>📲 Evento OTS con abbinamenti da NEURON</b><small class="mute" style="display:block">Iscrizioni ufficiali, abbinamenti e classifica sono su NEURON: il Tempio non genera accoppiamenti, ogni giocatore indica qui chi ha affrontato e il risultato conta per Elo e taglie. Vale solo per i tornei svizzeri.</small></span></label>
+   <div class="r" id="encr" hidden><input id="enc" maxlength="60" placeholder="Codice o nome dell’evento su NEURON (facoltativo)" style="flex:1;min-width:200px" aria-label="Codice dell’evento su NEURON"></div>
    <div class="r"><button class="btn gold">Crea evento</button></div></div></form>` : ''}
  <div class="box" style="margin-top:14px">${list.map(e => `<div class="row2"><div class="g"><a href="#/e/${e.id}">${esc(e.name)}</a><small>${fd(e.event_date)}${dur(e)} · organizzato da ${esc(BM.pn(e.created_by))}</small>${evBadge(e) ? `<div class="sw-badges">${evBadge(e)}</div>` : ''}</div></div>`).join('') || '<p class="mute">Nessun evento registrato.</p>'}</div>
  ${lev.length ? `<div class="box" style="margin-top:14px"><h2>Match della Ladder (ufficiali)</h2><p class="mute" style="font-size:.9rem;margin-top:0">Le vittorie in Ladder confermate diventano match WPA nell’evento del giorno.</p>${lev.map(e => `<div class="row2"><div class="g"><a href="#/e/${e.id}">${esc(e.name)}</a><small>${e.event_date} · automatico</small></div></div>`).join('')}</div>` : ''}`, 'events');
     const f = document.getElementById('ne');
+    const nr = document.getElementById('enr'), sw0 = document.getElementById('esw');
+    if (nr) {
+      if (BM.neuronReady === false) document.getElementById('enl').hidden = true;     // senza la migrazione 055 l'opzione non c'è
+      const sync = () => { document.getElementById('encr').hidden = !nr.checked; if (nr.checked) sw0.checked = true; };
+      nr.onchange = sync; sw0.addEventListener('change', () => { if (!sw0.checked) { nr.checked = false; sync(); } });
+    }
     if (f) f.onsubmit = async x => {
       x.preventDefault();
       try {
-        const sw = document.getElementById('esw').checked;
+        const sw = document.getElementById('esw').checked, neu = !!(nr && nr.checked && sw);
         const id = await rpc('create_event_ex', { p_name: document.getElementById('en').value, p_date: document.getElementById('ed').value, p_days: parseInt(document.getElementById('edu').value, 10) || null, p_swiss: sw });
+        if (neu) { try { await rpc('neuron_event_set', { p_event: id, p_on: true, p_code: document.getElementById('enc').value.trim() || null }); } catch (er) { toast('Evento creato, ma non è stato possibile attivare NEURON: ' + er.message, 1); } }
         location.hash = '#/e/' + id;
       } catch (er) { toast(er.message, 1); }
     };
@@ -178,6 +187,7 @@ window.BM_SWISS = function (BM) {
       ${e.status !== 'open' && s.players.length ? `<div class="box" style="margin-top:14px"><h2>Classifica</h2>${standings(s)}${leave}</div>` : ''}
       ${s.rounds.length ? `<div class="box" style="margin-top:14px"><h2>Turni e risultati</h2>${rounds}</div>` : ''}
       ${extra}${cancel}<div style="margin-top:14px">${how}</div>`, 'events');
+    if (BM.swissAfterView) { try { BM.swissAfterView(s); } catch (er) { console.error(er); } }   // aggancio per il companion NEURON
   };
   const draw = async (id) => {
     const [s, el] = await Promise.all([rpc('swiss_state', { p_event: id }), getEl(id)]);
