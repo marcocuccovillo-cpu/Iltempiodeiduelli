@@ -1,4 +1,4 @@
-# Il Tempio Dei Duelli
+# Ladder del Tempio (Il Tempio Dei Duelli)
 App (PWA) della community Yu-Gi-Oh! di Bologna: Ladder (sfide e classifica Elo) e scommesse in BC sulle sfide, più gli strumenti per il tavolo e le FAQ.
 Sito statico su GitHub Pages (tutti i file nella cartella principale); dati e regole su Supabase.
 L'app è `index.html`: un file solo (stile e codice dentro), con quattro schede: Classifica, Sfide, Scommesse, Profilo. Usa le funzioni del database già esistenti (`ladder_*`, `bet_*`).
@@ -9,3 +9,4 @@ Ogni migrazione ha `-test.sql` (solo su un progetto di prova vuoto, finisce con 
 Tutti i BC passano dal registro contabile; interruttori e valori del gioco in Black Market › Admin › Impostazioni.
 Le regole spiegate agli utenti stanno solo in `faq.html`: aggiornala quando cambia un gioco.
 Dopo ogni modifica alzare il numero `?v=` dei file cambiati e `CACHE` in `sw.js`, così i telefoni scaricano la versione nuova.
+Grafica: palette «Notte Arcana» (indaco #0c0a1d, viola #8b6bff, magenta #ff4fa3, oro #f5b942 per primo posto e BC); logo `ladder-logo.svg`, da cui sono generate le icone PNG e `og-tempio.jpg`.

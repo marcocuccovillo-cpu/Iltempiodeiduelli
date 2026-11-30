@@ -1,40 +1,40 @@
 <!doctype html>
 <html lang="it"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Il Tempio Dei Duelli</title>
-<meta name="theme-color" content="#07070c">
+<title>Ladder del Tempio</title>
+<meta name="theme-color" content="#0c0a1d">
 <meta name="description" content="La Ladder della community Yu-Gi-Oh! di Bologna: sfida gli altri duellanti, scala la classifica Elo e scommetti i tuoi BC sulle sfide.">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Il Tempio Dei Duelli"><meta property="og:locale" content="it_IT">
-<meta property="og:title" content="Il Tempio Dei Duelli — Ladder Yu-Gi-Oh! Bologna"><meta property="og:description" content="Sfida, scala la classifica Elo, scommetti sulle sfide degli altri.">
-<meta property="og:image" content="https://marcocuccovillo-cpu.github.io/Iltempiodeiduelli/og-tempio.jpg">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=2" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Ladder del Tempio"><meta property="og:locale" content="it_IT">
+<meta property="og:title" content="Ladder del Tempio — Yu-Gi-Oh! Bologna"><meta property="og:description" content="Sfida, scala la classifica Elo, scommetti sulle sfide degli altri.">
+<meta property="og:image" content="https://marcocuccovillo-cpu.github.io/Iltempiodeiduelli/og-tempio.jpg?v=3">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=3" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#07070c;--bg2:#0d0d16;--surf:#12131d;--raise:#1a1b28;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
-  --tx:#f3f0e8;--mu:#9c9db0;--gold:#e8b84a;--gold2:#ffd77a;--vio:#8b5cf6;--vio2:#b59cff;--good:#34d399;--bad:#f87171;--warn:#fbbf24;
+:root{--bg:#0c0a1d;--bg2:#100d26;--surf:#161333;--raise:#211c45;--line:rgba(180,160,255,.12);--line2:rgba(180,160,255,.22);
+  --tx:#f1eeff;--mu:#a39cc9;--gold:#f5b942;--gold2:#ffe08a;--vio:#8b6bff;--vio2:#c4b3ff;--mag:#ff4fa3;--good:#4ade80;--bad:#fb7185;--warn:#fbbf24;
   --r:18px;--disp:'Cinzel',Georgia,serif;--ui:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--tab:68px;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;background:var(--bg);color:var(--tx);font:15px/1.45 var(--ui);-webkit-tap-highlight-color:transparent;
-  background-image:radial-gradient(900px 500px at 85% -10%,rgba(139,92,246,.20),transparent 60%),radial-gradient(700px 420px at -10% 10%,rgba(232,184,74,.10),transparent 60%);background-attachment:fixed}
+  background-image:radial-gradient(900px 520px at 85% -10%,rgba(139,107,255,.30),transparent 60%),radial-gradient(700px 440px at -15% 15%,rgba(255,79,163,.12),transparent 60%);background-attachment:fixed}
 a{color:inherit}button{font:inherit;color:inherit}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px calc(var(--tab) + 28px + env(safe-area-inset-bottom))}
 /* testata */
-.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;margin:0 -16px;background:rgba(7,7,12,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.top img{width:34px;height:34px;border-radius:10px}
-.top .ttl{flex:1;min-width:0;font:700 1.02rem/1.1 var(--disp);letter-spacing:.02em}.top .ttl small{display:block;font:500 .72rem var(--ui);color:var(--mu);letter-spacing:0}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;margin:0 -16px;background:rgba(12,10,29,.84);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.top img{width:38px;height:38px}
+.top .ttl{flex:1;min-width:0;font:900 1rem/1 var(--ui);letter-spacing:.14em;text-transform:uppercase}.top .ttl small{display:block;margin-top:3px;font:700 .62rem var(--ui);color:var(--vio2);letter-spacing:.3em}
 .bc{text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;background:linear-gradient(135deg,rgba(232,184,74,.18),rgba(232,184,74,.06));border:1px solid rgba(232,184,74,.35);font-weight:800;color:var(--gold2);font-size:.9rem;white-space:nowrap}
 .bc i{font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#1a1405;font-size:.62rem;font-weight:900}
 /* barra in basso */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;background:rgba(10,10,17,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;background:rgba(14,11,32,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs nav{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:560px}
 .tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:var(--tab);text-decoration:none;color:var(--mu);font-size:.72rem;font-weight:600}
 .tabs a i{font-style:normal;font-size:1.3rem;line-height:1;filter:grayscale(1) opacity(.75);transition:transform .2s}
 .tabs a[aria-current]{color:var(--tx)}.tabs a[aria-current] i{filter:none;transform:translateY(-2px)}
-.tabs a[aria-current]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,var(--gold),var(--vio))}
+.tabs a[aria-current]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,var(--vio),var(--mag))}
 .tabs b{position:absolute;top:8px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--bad);color:#fff;font-size:.68rem;display:grid;place-items:center}
 /* tipografia e blocchi */
-h1.pg{font:700 1.7rem/1.15 var(--disp);margin:22px 0 4px}h1.pg em{font-style:normal;color:var(--gold)}
+h1.pg{font:700 1.7rem/1.15 var(--disp);margin:22px 0 4px}h1.pg em{font-style:normal;color:var(--vio2)}
 .lead{color:var(--mu);margin:0 0 16px}
 h2.sec{display:flex;align-items:center;gap:8px;font:700 .78rem var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin:24px 2px 10px}
 h2.sec span{margin-left:auto;letter-spacing:0;text-transform:none;font-weight:600;color:var(--mu)}
@@ -46,7 +46,7 @@ h2.sec span{margin-left:auto;letter-spacing:0;text-transform:none;font-weight:60
 /* pulsanti */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:14px;border:1px solid var(--line2);background:var(--raise);font-weight:700;cursor:pointer;text-decoration:none;transition:transform .08s,background .15s}
 .btn:active{transform:scale(.97)}.btn:disabled{opacity:.45;cursor:default;transform:none}
-.btn.gold{background:linear-gradient(135deg,var(--gold2),var(--gold));border-color:transparent;color:#1a1405}
+.btn.gold{background:linear-gradient(135deg,#a98bff,var(--vio) 55%,#7a55ff);border-color:transparent;color:#fff;box-shadow:0 8px 24px -10px rgba(139,107,255,.8)}
 .btn.vio{background:linear-gradient(135deg,#a78bfa,var(--vio));border-color:transparent;color:#fff}
 .btn.good{background:rgba(52,211,153,.14);border-color:rgba(52,211,153,.45);color:#9ff0cd}
 .btn.bad{background:rgba(248,113,113,.10);border-color:rgba(248,113,113,.4);color:#fecaca}
@@ -58,7 +58,7 @@ h2.sec span{margin-left:auto;letter-spacing:0;text-transform:none;font-weight:60
 .seg button[aria-pressed=true]{background:var(--raise);color:var(--tx);box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 2px 10px rgba(0,0,0,.35)}
 label.f{display:block;font-size:.8rem;font-weight:600;color:var(--mu);margin:12px 2px 6px}
 input.in,textarea.in{width:100%;min-height:48px;padding:12px 14px;border-radius:14px;border:1px solid var(--line2);background:var(--bg2);color:var(--tx);font:inherit;font-size:16px;outline:none}
-input.in:focus,textarea.in:focus{border-color:var(--vio2);box-shadow:0 0 0 3px rgba(139,92,246,.25)}
+input.in:focus,textarea.in:focus{border-color:var(--vio2);box-shadow:0 0 0 3px rgba(139,107,255,.3)}
 /* avatar */
 .av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;overflow:hidden;font-size:.95rem;box-shadow:0 0 0 2px rgba(255,255,255,.06)}
 .av img{width:100%;height:100%;object-fit:cover}.av.lg{width:64px;height:64px;font-size:1.4rem}.av.xl{width:84px;height:84px;font-size:1.9rem}
@@ -73,16 +73,16 @@ input.in:focus,textarea.in:focus{border-color:var(--vio2);box-shadow:0 0 0 3px r
 .li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer;width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0}
 .li:first-child{border-top:0}.li:active{background:var(--raise)}
 .li .rk{width:24px;text-align:center;font-weight:800;color:var(--mu)}.li .g{flex:1;min-width:0}.li .g b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.li .g small{color:var(--mu);font-size:.78rem}
-.li .el{font:700 1.08rem var(--disp);color:var(--tx)}.li.me{background:linear-gradient(90deg,rgba(139,92,246,.16),transparent)}
+.li .el{font:700 1.08rem var(--disp);color:var(--tx)}.li.me{background:linear-gradient(90deg,rgba(139,107,255,.22),transparent)}
 .wdl{font-size:.78rem;color:var(--mu)}.wdl .w{color:var(--good)}.wdl .l{color:var(--bad)}
 /* sfide */
 .mt{display:flex;align-items:center;gap:10px}.mt .vs{font:700 .75rem var(--ui);color:var(--mu);letter-spacing:.1em}
 .mt .p{flex:1;min-width:0;display:flex;align-items:center;gap:8px}.mt .p.r{flex-direction:row-reverse;text-align:right}.mt .p b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.95rem}
 .chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:99px;font-size:.72rem;font-weight:700;border:1px solid var(--line2);color:var(--mu);white-space:nowrap}
-.chip.gold{color:var(--gold2);border-color:rgba(232,184,74,.45)}.chip.vio{color:var(--vio2);border-color:rgba(139,92,246,.5)}.chip.good{color:#9ff0cd;border-color:rgba(52,211,153,.45)}.chip.bad{color:#fecaca;border-color:rgba(248,113,113,.45)}
+.chip.gold{color:#ff9ccc;border-color:rgba(255,79,163,.5)}.chip.vio{color:var(--vio2);border-color:rgba(139,92,246,.5)}.chip.good{color:#9ff0cd;border-color:rgba(52,211,153,.45)}.chip.bad{color:#fecaca;border-color:rgba(248,113,113,.45)}
 .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 0}
 .msg{margin:10px 0 0;padding:9px 12px;border-radius:12px;background:var(--bg2);color:var(--mu);font-size:.88rem;font-style:italic}
-.todo{border-color:rgba(232,184,74,.5);box-shadow:0 0 0 1px rgba(232,184,74,.15),0 10px 30px -12px rgba(232,184,74,.35)}
+.todo{border-color:rgba(255,79,163,.55);box-shadow:0 0 0 1px rgba(255,79,163,.15),0 10px 30px -12px rgba(255,79,163,.4)}
 .res{display:flex;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--line)}.res:first-child{border-top:0}
 .res .g{flex:1;min-width:0}.res .g b{font-size:.92rem}.res .g small{display:block;color:var(--mu);font-size:.76rem}
 .dl{font-weight:800;font-size:.95rem;min-width:44px;text-align:right}.dl.up{color:var(--good)}.dl.dn{color:var(--bad)}
@@ -91,9 +91,10 @@ input.in:focus,textarea.in:focus{border-color:var(--vio2);box-shadow:0 0 0 3px r
 .odd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:14px;border:1px solid var(--line2);background:var(--bg2);cursor:pointer}
 .odd b{font:800 1.35rem var(--ui);color:var(--gold2)}.odd span{font-size:.8rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.odd small{font-size:.72rem;color:var(--mu)}
 .odd:disabled{cursor:default;opacity:.55}.odd:not(:disabled):active{transform:scale(.97)}
-.bar{height:6px;border-radius:99px;background:var(--bg2);overflow:hidden;display:flex;margin-top:10px}.bar i{display:block;background:linear-gradient(90deg,var(--gold),#f59e0b)}.bar u{display:block;flex:1;background:linear-gradient(90deg,#7c3aed,var(--vio))}
+.bar{height:6px;border-radius:99px;background:var(--bg2);overflow:hidden;display:flex;margin-top:10px}.bar i{display:block;background:linear-gradient(90deg,#ff7ab8,var(--mag))}.bar u{display:block;flex:1;background:linear-gradient(90deg,#7a55ff,var(--vio2))}
 /* profilo */
-.hero{display:flex;align-items:center;gap:14px;margin-top:18px}.hero h1{margin:0;font:700 1.5rem var(--disp)}.hero .chip{margin-top:4px}
+.hero{display:flex;align-items:center;gap:14px;margin-top:18px}
+.avbtn{position:relative;padding:0;border:0;background:none;cursor:pointer;border-radius:50%}.avbtn>span:last-child{position:absolute;right:-2px;bottom:-2px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--raise);border:2px solid var(--bg);font-size:.85rem}.hero h1{margin:0;font:700 1.5rem var(--disp)}.hero .chip{margin-top:4px}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
 .stat{padding:14px;border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(180deg,var(--raise),var(--surf))}
 .stat small{display:block;color:var(--mu);font-size:.74rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase}.stat b{display:block;font:700 1.7rem/1.2 var(--disp);margin-top:2px}.stat em{font-style:normal;font-size:.8rem;color:var(--mu)}
@@ -108,19 +109,19 @@ input.in:focus,textarea.in:focus{border-color:var(--vio2);box-shadow:0 0 0 3px r
 .sh h3{margin:0 0 4px;font:700 1.25rem var(--disp)}
 .pick{max-height:38vh;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:14px}
 .pick button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer}
-.pick button:first-child{border-top:0}.pick button[aria-pressed=true]{background:rgba(139,92,246,.18)}
+.pick button:first-child{border-top:0}.pick button[aria-pressed=true]{background:rgba(139,107,255,.22)}
 .opt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.opt .btn{min-height:54px}.opt .wide{grid-column:1/-1}
 .win{margin-top:12px;padding:12px;border-radius:14px;background:rgba(232,184,74,.08);border:1px solid rgba(232,184,74,.3);text-align:center}.win b{font:800 1.5rem var(--ui);color:var(--gold2)}
 .qk{display:flex;gap:6px;margin-top:8px}.qk button{flex:1;min-height:36px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);font-weight:700;cursor:pointer}
 /* accesso */
 .auth{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:32px 0}
-.auth .logo{width:96px;height:96px;border-radius:24px;margin:0 auto;display:block;box-shadow:0 0 50px rgba(139,92,246,.35)}
-.auth h1{text-align:center;font:700 2rem/1.1 var(--disp);margin:18px 0 6px}.auth h1 em{font-style:normal;color:var(--gold)}
+.auth .logo{width:132px;height:132px;margin:0 auto;display:block;filter:drop-shadow(0 0 30px rgba(139,107,255,.45))}
+.auth h1{text-align:center;font:900 2.3rem/1 var(--ui);letter-spacing:.14em;margin:16px 0 0}.auth h1 small{display:block;font:700 .8rem var(--ui);letter-spacing:.42em;color:var(--vio2);margin:10px 0 12px}
 .auth .lead{text-align:center}
 .feat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}.feat div{padding:12px 6px;border-radius:14px;border:1px solid var(--line);background:var(--surf);text-align:center;font-size:.78rem;color:var(--mu)}.feat b{display:block;font-size:1.3rem;margin-bottom:2px}
-.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:80;max-width:calc(100% - 32px);padding:12px 16px;border-radius:14px;background:#22233a;border:1px solid var(--line2);box-shadow:0 14px 40px rgba(0,0,0,.5);font-weight:600;font-size:.92rem}
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:80;max-width:calc(100% - 32px);padding:12px 16px;border-radius:14px;background:#2a2357;border:1px solid var(--line2);box-shadow:0 14px 40px rgba(0,0,0,.5);font-weight:600;font-size:.92rem}
 .toast.bad{background:#3a1d24;border-color:rgba(248,113,113,.5)}
-.load{padding:60px 0;text-align:center;color:var(--mu)}.spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--gold);animation:sp 1s linear infinite;margin:0 auto 10px}
+.load{padding:60px 0;text-align:center;color:var(--mu)}.spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--vio);animation:sp 1s linear infinite;margin:0 auto 10px}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(min-width:700px){.wrap{padding-top:8px}}
@@ -202,7 +203,7 @@ const needsMe = m => (m.status === 'pending' && m.opponent_id === me.id) || m.st
 function paintTodo() { const n = MY.filter(needsMe).length, b = document.getElementById('todoN'); b.hidden = !n; b.textContent = n > 9 ? '9+' : n; }
 const standing = (id, f) => ST.find(r => r.user_id === id && r.format === f);
 const bcPill = () => `<a class="bc" href="#/profilo" aria-label="Saldo ${num(wallet)} BC"><i>BC</i>${num(wallet)}</a>`;
-const top = (t, sub) => `<header class="top"><img src="tempio-mark.png" alt=""><div class="ttl">${t}${sub ? `<small>${sub}</small>` : ''}</div>${bcPill()}</header>`;
+const top = (t, sub) => `<header class="top"><img src="ladder-logo.svg?v=1" alt=""><div class="ttl">${t}${sub ? `<small>${sub}</small>` : ''}</div>${bcPill()}</header>`;
 
 /* ---------- CLASSIFICA ---------- */
 async function vClassifica() {
@@ -212,7 +213,7 @@ async function vClassifica() {
   const pod = rows.slice(0, 3), rest = rows.slice(3);
   const pdc = (r, i) => r ? `<button class="pd p${i + 1}" data-pl="${r.user_id}"><span class="md">${['🥇', '🥈', '🥉'][i]}</span>${av(r.user_id, 'lg')}<b>${esc(r.nickname)}</b><div class="el">${r.elo}</div><small>${r.wins}V · ${r.draws}P · ${r.losses}S</small></button>` : '<div></div>';
   const recent = await q(sb.from('ladder_matches').select('id,challenger_id,opponent_id,format,reported_result,reported_score,elo_challenger_delta,closed_at').eq('status', 'closed').order('closed_at', { ascending: false }).limit(8));
-  $app.innerHTML = top('Il Tempio Dei Duelli', 'Ladder Yu-Gi-Oh! · Bologna') + `
+  $app.innerHTML = top('Ladder', 'del Tempio') + `
     <h1 class="pg">Classifica <em>Elo</em></h1>
     <div class="seg" role="group" aria-label="Formato">${FORMATS.map(f => `<button data-fmt="${f}" aria-pressed="${f === fmt}">${f}</button>`).join('')}</div>
     ${mine && mine.matches ? `<div class="card" style="margin-top:12px;display:flex;align-items:center;gap:12px">${av(me.id)}<div style="flex:1"><b>La tua posizione: ${mine.rank}º</b><div class="wdl">${mine.elo} Elo · <span class="w">${mine.wins}V</span> · ${mine.draws}P · <span class="l">${mine.losses}S</span></div></div><a class="btn gold sm" href="#/sfide" data-new="1">Sfida</a></div>`
@@ -249,7 +250,7 @@ function myRes(m, who) {
 async function vSfide() {
   await loadLadder();
   const todo = MY.filter(needsMe), wait = MY.filter(m => isOpen(m) && !needsMe(m)), past = MY.filter(m => m.status === 'closed').slice(0, 15);
-  $app.innerHTML = top('Le tue sfide', 'Ladder') + `
+  $app.innerHTML = top('Sfide', 'Ladder del Tempio') + `
     <h1 class="pg">Le tue <em>sfide</em></h1><p class="lead">Sfida un duellante, giocate al meglio di 3, poi inserite il risultato: l’Elo si aggiorna quando l’avversario conferma.</p>
     <button class="btn gold full" data-new="1">⚔️ Lancia una sfida</button>
     <h2 class="sec">Da fare <span>${todo.length || ''}</span></h2>${todo.length ? todo.map(mCard).join('') : '<div class="empty"><b>Niente da fare</b>Quando qualcuno ti sfida o c’è un risultato da confermare, lo trovi qui.</div>'}
@@ -318,13 +319,13 @@ function reportSheet(m) {
 
 /* ---------- SCOMMESSE ---------- */
 async function vScommesse() {
-  if (S.bet_enabled === 0) { $app.innerHTML = top('Scommesse') + '<h1 class="pg">Scommesse</h1><div class="empty"><b>Scommesse chiuse</b>Al momento non si può scommettere.</div>'; return; }
+  if (S.bet_enabled === 0) { $app.innerHTML = top('Scommesse', 'Ladder del Tempio') + '<h1 class="pg">Scommesse</h1><div class="empty"><b>Scommesse chiuse</b>Al momento non si può scommettere.</div>'; return; }
   sb.rpc('bet_sync').then(() => { }, () => { });
   const [mk, mine] = await Promise.all([rpc('bet_markets'), rpc('bet_mine')]);
   const open = mk.filter(m => m.open);
   const act = mine.filter(b => b.status === 'open'), done = mine.filter(b => b.status !== 'open').slice(0, 15);
   const st = { won: ['Vinta', 'good'], lost: ['Persa', 'bad'], refunded: ['Rimborsata', ''], revoked: ['Revocata', 'bad'], open: ['In gioco', 'gold'] };
-  $app.innerHTML = top('Scommesse', `puntate da ${S.bet_min_stake || 10} a ${S.bet_max_stake || 200} BC`) + `
+  $app.innerHTML = top('Scommesse', `da ${S.bet_min_stake || 10} a ${S.bet_max_stake || 200} BC`) + `
     <h1 class="pg">Punta sulle <em>sfide</em></h1><p class="lead">Scegli chi vince una sfida della Ladder. Se indovini incassi puntata × quota. Non puoi scommettere sulle tue sfide.</p>
     <h2 class="sec">Sfide aperte <span>${open.length || ''}</span></h2>
     ${open.length ? open.map(m => { const qd = m.quote, pc = Math.round(qd.p_challenger), mineM = m.challenger === me.id || m.opponent === me.id, cb = m.can_bet;
@@ -381,8 +382,8 @@ async function vProfilo() {
     const lo = Math.min(...pts), hi = Math.max(...pts), W = 200, H = 50, x = i => i * W / (pts.length - 1), y = v => H - 4 - (hi === lo ? .5 : (v - lo) / (hi - lo)) * (H - 8);
     const d = pts.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
     return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g${f}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e8b84a" stop-opacity=".35"/><stop offset="1" stop-color="#e8b84a" stop-opacity="0"/></linearGradient></defs><path d="${d} L${W} ${H} L0 ${H}Z" fill="url(#g${f})"/><path d="${d}" fill="none" stroke="#e8b84a" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`; };
-  $app.innerHTML = top('Profilo') + `
-    <div class="hero">${av(me.id, 'xl')}<div><h1>${esc(me.nickname)}</h1>${me.role !== 'user' ? `<span class="chip vio">${{ organizer: 'Organizzatore', moderator: 'Moderatore', admin: 'Amministratore' }[me.role]}</span>` : '<span class="chip">Duellante</span>'}</div></div>
+  $app.innerHTML = top('Profilo', 'Ladder del Tempio') + `
+    <div class="hero"><button class="avbtn" data-a="photo" aria-label="Cambia la foto del profilo">${av(me.id, 'xl')}<span aria-hidden="true">📷</span></button><input type="file" id="avf" accept="image/*" hidden><div><h1>${esc(me.nickname)}</h1>${me.role !== 'user' ? `<span class="chip vio">${{ organizer: 'Organizzatore', moderator: 'Moderatore', admin: 'Amministratore' }[me.role]}</span>` : '<span class="chip">Duellante</span>'}</div></div>
     <div class="stats">${FORMATS.map(f => { const s = standing(me.id, f); return `<div class="stat"><small>Elo ${f}</small><b>${s && s.matches ? s.elo : S.ladder_start_elo || 1000}</b><em>${s && s.matches ? `${s.rank}º · ${s.wins}V ${s.draws}P ${s.losses}S` : 'nessuna partita'}</em>${spark(f)}</div>`; }).join('')}</div>
     <div class="stat" style="margin-top:10px;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(232,184,74,.16),var(--surf));border-color:rgba(232,184,74,.35)"><div style="flex:1"><small>Saldo</small><b style="color:var(--gold2)">${num(wallet)} BC</b><em>Black Credits: si vincono in Ladder e con le scommesse. Solo virtuali.</em></div></div>
     ${staff ? `<h2 class="sec">Amministrazione</h2><div class="lst menu">
@@ -423,6 +424,23 @@ function howSheet() {
     <button class="btn full" data-close style="margin-top:16px">Ho capito</button>`);
 }
 
+/* ---------- foto del profilo: ritaglio quadrato 128×128 in JPEG (il database accetta al massimo ~24 KB) ---------- */
+async function toAvatar(file) {
+  let bmp;
+  try { bmp = await createImageBitmap(file); } catch (e) { throw new Error('Formato non supportato: scegli una foto JPG o PNG.'); }
+  const N = 128, c = document.createElement('canvas'); c.width = c.height = N;
+  const side = Math.min(bmp.width, bmp.height), g = c.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, N, N); g.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, N, N);
+  let url = '';
+  for (const qa of [0.85, 0.72, 0.58, 0.45]) { url = c.toDataURL('image/jpeg', qa); if (url.length <= 22000) break; }
+  if (url.length > 22000) throw new Error('Foto troppo complessa: scegline un’altra.');
+  return url;
+}
+async function saveAvatar(img) {
+  await rpc('set_my_avatar_img', { p_img: img });
+  const p = P.get(me.id); if (p) p.avatar_img = img;
+}
+
 /* ---------- navigazione ---------- */
 const V = { classifica: vClassifica, sfide: vSfide, scommesse: vScommesse, profilo: vProfilo };
 let routing = 0;
@@ -430,7 +448,7 @@ async function route() {
   if (!me) return;
   const t = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'classifica', k = V[t] ? t : 'classifica', my = ++routing;
   document.querySelectorAll('.tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.t === k));
-  try { await V[k](); } catch (e) { if (my === routing) $app.innerHTML = top('Il Tempio Dei Duelli') + `<div class="empty" style="margin-top:20px"><b>Qualcosa è andato storto</b>${esc(e.message)}</div>`; }
+  try { await V[k](); } catch (e) { if (my === routing) $app.innerHTML = top('Ladder', 'del Tempio') + `<div class="empty" style="margin-top:20px"><b>Qualcosa è andato storto</b>${esc(e.message)}</div>`; }
 }
 document.addEventListener('click', e => {
   const t = e.target;
@@ -448,6 +466,15 @@ document.addEventListener('click', e => {
     confirm: () => busy(a, async () => { const r = await rpc('ladder_confirm', { p_id: m.id }); toast('Risultato confermato: Elo aggiornato.'); await route(); }),
     dispute: () => { const why = prompt('Cosa non torna? Lo leggerà un amministratore.'); if (why && why.trim()) busy(a, async () => { await rpc('ladder_dispute', { p_id: m.id, p_reason: why.trim() }); toast('Risultato contestato: decide un amministratore.'); await route(); }); },
     disputes: disputesSheet, how: howSheet, install: install,
+    photo: () => sheet(`<h3>Foto del profilo</h3><p class="mute small" style="margin:0">La vedono tutti i duellanti in classifica e nelle sfide.</p>
+      <div style="display:flex;justify-content:center;margin:16px 0">${av(me.id, 'xl')}</div>
+      <div class="row"><button class="btn gold" id="phNew">📷 Scegli una foto</button>${(P.get(me.id) || {}).avatar_img ? '<button class="btn bad" id="phDel">Rimuovi</button>' : ''}</div>
+      <button class="btn full" data-close style="margin-top:10px">Chiudi</button>`, (pn, close) => {
+        const f = document.getElementById('avf');
+        pn.querySelector('#phNew').onclick = () => { f.value = ''; f.click(); };
+        f.onchange = () => { const file = f.files[0]; if (file) busy(pn.querySelector('#phNew'), async () => { await saveAvatar(await toAvatar(file)); close(); toast('Foto del profilo aggiornata.'); await route(); }); };
+        const d = pn.querySelector('#phDel'); if (d) d.onclick = () => busy(d, async () => { await saveAvatar(null); close(); toast('Foto rimossa.'); await route(); });
+      }),
     out: async () => { await sb.auth.signOut(); location.hash = ''; location.reload(); }
   };
   if (A[a.dataset.a]) A[a.dataset.a]();
@@ -464,7 +491,7 @@ function install() { if (deferredInstall) { deferredInstall.prompt(); deferredIn
 /* ---------- accesso ---------- */
 function authView(mode) {
   $tabs.hidden = true;
-  $app.innerHTML = `<div class="auth"><img class="logo" src="icon-192.png?v=2" alt=""><h1>Il Tempio <em>Dei Duelli</em></h1>
+  $app.innerHTML = `<div class="auth"><img class="logo" src="ladder-logo.svg?v=1" alt=""><h1>LADDER<small>DEL TEMPIO</small></h1>
     <p class="lead">La Ladder della community Yu-Gi-Oh! di Bologna.</p>
     <div class="feat"><div><b>⚔️</b>Sfida i duellanti</div><div><b>🏆</b>Scala l’Elo</div><div><b>🎲</b>Scommetti BC</div></div>
     <div class="card"><div class="seg">${[['in', 'Accedi'], ['up', 'Registrati']].map(([k, l]) => `<button type="button" data-mode="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>

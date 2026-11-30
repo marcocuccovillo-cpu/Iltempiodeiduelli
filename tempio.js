@@ -16,7 +16,7 @@
   var ALIAS = {};
   var TOOLS = ['duel-simulator.html', 'gestisci-torneo.html', 'match-pro.html', 'deck-analyzer.html'];
   var TAB = [['Ladder', 'index.html', '⌂'], ['Strumenti', '#strumenti', '🧰'], ['FAQ', 'faq.html', '?']];
-  var TITLE = { 'index.html': 'Il Tempio Dei Duelli', 'black-market.html': 'Black Market', 'sentiero.html': 'Il Sentiero', 'eroi.html': 'La guerra degli Eroi', 'duel-simulator.html': 'Duel Simulator', 'gestisci-torneo.html': 'Gestisci torneo', 'match-pro.html': 'Match Pro', 'deck-analyzer.html': 'Deck Analyzer', 'faq.html': 'Domande frequenti' };
+  var TITLE = { 'index.html': 'Ladder del Tempio', 'black-market.html': 'Black Market', 'sentiero.html': 'Il Sentiero', 'eroi.html': 'La guerra degli Eroi', 'duel-simulator.html': 'Duel Simulator', 'gestisci-torneo.html': 'Gestisci torneo', 'match-pro.html': 'Match Pro', 'deck-analyzer.html': 'Deck Analyzer', 'faq.html': 'Domande frequenti' };
   /* ---- link d'invito: index.html?invito=CODICE → si ricorda il codice (lo usa il Black Market alla registrazione) e si pulisce l'indirizzo ---- */
   try {
     var inv = /[?&]invito=([A-Za-z0-9]{6})(?:&|$)/.exec(location.search);
@@ -75,11 +75,11 @@
     }).join('');
     var col = document.createElement('aside');
     col.className = 'tm'; col.id = 'tmCol'; col.setAttribute('aria-label', 'Navigazione');
-    col.innerHTML = '<div class="tm-h"><a class="tm-b" href="index.html"><img src="tempio-logo.svg?v=1" alt="" width="512" height="512"><span class="tm-t">Il Tempio<br>Dei Duelli</span></a><button class="tm-x" id="tmX" type="button">Chiudi menu</button></div>' +
+    col.innerHTML = '<div class="tm-h"><a class="tm-b" href="index.html"><img src="ladder-logo.svg?v=1" alt="" width="512" height="512"><span class="tm-t">Ladder<br>del Tempio</span></a><button class="tm-x" id="tmX" type="button">Chiudi menu</button></div>' +
       '<nav class="tm-n">' + links + '<button type="button" class="tm-i" id="tmI"><i aria-hidden="true">⤓</i>Installa app</button></nav><div class="tm-f">Community Yu-Gi-Oh! · Bologna · v10</div>';
     var bar = document.createElement('div');
     bar.className = 'tm-bar';
-    bar.innerHTML = '<a class="tm-home" href="index.html" aria-label="Home"><img src="tempio-mark.png" alt=""></a><span>' + (TITLE[page()] || document.title.split('—')[0].trim() || 'Il Tempio Dei Duelli') + '</span>';
+    bar.innerHTML = '<a class="tm-home" href="index.html" aria-label="Home"><img src="ladder-logo.svg?v=1" alt=""></a><span>' + (TITLE[page()] || document.title.split('—')[0].trim() || 'Il Tempio Dei Duelli') + '</span>';
     /* barra in basso (smartphone) */
     var isTool = TOOLS.indexOf(cur) >= 0;
     var tb = document.createElement('nav');
