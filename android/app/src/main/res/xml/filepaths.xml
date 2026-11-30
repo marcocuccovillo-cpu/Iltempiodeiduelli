@@ -1,2 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<paths><files-path name="shared" path="twa_shared/" /></paths>
+<!-- la libreria TWA salva l'immagine della schermata d'avvio in files/twa_splash/ e la passa a Chrome:
+     il nome della cartella deve essere esattamente questo, altrimenti l'app si chiude all'avvio -->
+<paths><files-path name="twa_splash" path="twa_splash/" /></paths>
