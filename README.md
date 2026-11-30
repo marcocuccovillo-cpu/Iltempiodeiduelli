@@ -24,6 +24,3 @@ Catena: una riga nuova in `notifications` → **Database Webhook** → Edge Func
    Secrets (Edge Functions › Secrets): `VAPID_PUBLIC_KEY` (uguale a quella nel database), `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (es. `mailto:…`), `PUSH_WEBHOOK_SECRET` (stringa lunga a caso).
 3. Webhook: Supabase › Database › Webhooks › Create: tabella `notifications`, evento **Insert**, tipo Supabase Edge Functions › `send-push`, metodo POST, intestazione HTTP `x-webhook-secret` = lo stesso `PUSH_WEBHOOK_SECRET`.
 4. Verifica: dall'app «Invia una prova», poi in SQL `select kind, created_at, pushed_at from notifications order by created_at desc limit 5;` — se `pushed_at` è pieno la push è partita. Errori: Edge Functions › send-push › Logs.
-
-## Avventura (nuovo gioco di ruolo)
-Regole e progressi nel database: migrazione `black-market-avventura.sql` (059), tabelle `adv_*`, funzioni `adv_state`, `adv_event`, `adv_battle_start`, `adv_battle_act`, `adv_equip`, `adv_set_ally`, `adv_save_pos`. Alla prima apertura converte una volta i progressi della Guerra degli Eroi (che resta intatta come archivio). Prototipo della grafica: artifact «Avventura del Tempio».

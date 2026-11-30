@@ -39,7 +39,7 @@ a{color:inherit}button{font:inherit;color:inherit}
 .bc i{font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#1a1405;font-size:.62rem;font-weight:900}
 /* barra in basso */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;background:rgba(14,11,32,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs nav{display:grid;grid-template-columns:repeat(5,1fr);width:100%;max-width:560px}
+.tabs nav{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:560px}
 .tabs a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:var(--tab);text-decoration:none;color:var(--mu);font-size:.72rem;font-weight:600}
 .tabs a i{font-style:normal;font-size:1.3rem;line-height:1;filter:grayscale(1) opacity(.75);transition:transform .2s}
 .tabs a[aria-current]{color:var(--tx)}.tabs a[aria-current] i{filter:none;transform:translateY(-2px)}
@@ -144,7 +144,6 @@ input.in:focus,textarea.in:focus{border-color:var(--vio2);box-shadow:0 0 0 3px r
  <a href="#/classifica" data-t="classifica"><i aria-hidden="true">🏆</i>Classifica</a>
  <a href="#/sfide" data-t="sfide"><i aria-hidden="true">⚔️</i>Sfide<b id="todoN" hidden></b></a>
  <a href="#/scommesse" data-t="scommesse"><i aria-hidden="true">🎲</i>Scommesse</a>
- <a href="#/avventura" data-t="avventura"><i aria-hidden="true">🗺️</i>Avventura</a>
  <a href="#/profilo" data-t="profilo"><i aria-hidden="true">👤</i>Profilo</a>
 </nav></div>
 <div class="toast" id="toast" role="status" hidden></div>
@@ -532,22 +531,12 @@ async function pushSheet(refused) {
 }
 
 /* ---------- navigazione ---------- */
-/* ---------- AVVENTURA (gioco di ruolo, avventura.js caricato al primo uso) ---------- */
-const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Impossibile caricare l’Avventura: controlla la connessione.')); document.head.appendChild(s); });
-async function vAvventura() {
-  if (!window.TempioAvventura) await loadScript('avventura.js?v=3');
-  if (TempioAvventura.mounted) return;
-  $app.innerHTML = '';
-  const r = document.createElement('div'); document.body.appendChild(r);
-  TempioAvventura.mount(r, { rpc, toast, uid: me.id });
-}
-const V = { classifica: vClassifica, sfide: vSfide, scommesse: vScommesse, avventura: vAvventura, profilo: vProfilo };
+const V = { classifica: vClassifica, sfide: vSfide, scommesse: vScommesse, profilo: vProfilo };
 let routing = 0;
 async function route() {
   if (!me) return;
   npClose();
   const t = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'classifica', k = V[t] ? t : 'classifica', my = ++routing;
-  if (k !== 'avventura' && window.TempioAvventura && TempioAvventura.mounted) TempioAvventura.unmount();
   document.querySelectorAll('.tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.t === k));
   try { await V[k](); } catch (e) { if (my === routing) $app.innerHTML = top('Ladder', 'del Tempio') + `<div class="empty" style="margin-top:20px"><b>Qualcosa è andato storto</b>${esc(e.message)}</div>`; }
 }
