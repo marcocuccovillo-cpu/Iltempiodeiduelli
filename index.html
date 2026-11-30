@@ -24,6 +24,11 @@ a{color:inherit}button{font:inherit;color:inherit}
 .top img{width:38px;height:38px}
 .top .ttl{flex:1;min-width:0;font:900 1rem/1 var(--ui);letter-spacing:.14em;text-transform:uppercase}.top .ttl small{display:block;margin-top:3px;font:700 .62rem var(--ui);color:var(--vio2);letter-spacing:.3em}
 .bc{text-decoration:none;display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;background:linear-gradient(135deg,rgba(232,184,74,.18),rgba(232,184,74,.06));border:1px solid rgba(232,184,74,.35);font-weight:800;color:var(--gold2);font-size:.9rem;white-space:nowrap}
+.bell{position:relative;width:40px;height:40px;border-radius:12px;border:1px solid var(--line2);background:var(--surf);display:grid;place-items:center;font-size:1.05rem;cursor:pointer}
+.bell b{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--mag);color:#fff;font-size:.66rem;display:grid;place-items:center;border:2px solid var(--bg)}
+.nt{display:flex;gap:10px;align-items:flex-start;width:100%;padding:12px;border:0;border-top:1px solid var(--line);background:none;text-align:left;cursor:pointer}.nt:first-child{border-top:0}
+.nt .g{flex:1;min-width:0}.nt b{display:block;font-size:.92rem}.nt span{display:block;color:var(--mu);font-size:.84rem;margin-top:2px}.nt small{display:block;color:var(--mu);font-size:.72rem;margin-top:4px}
+.nt.new{background:linear-gradient(90deg,rgba(255,79,163,.12),transparent)}.nt.new b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--mag);margin-left:6px;vertical-align:middle}
 .bc i{font-style:normal;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#1a1405;font-size:.62rem;font-weight:900}
 /* barra in basso */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:center;background:rgba(14,11,32,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -196,14 +201,17 @@ async function loadLadder() {
     q(sb.from('ladder_standings_v').select('*')),
     q(sb.from('ladder_matches').select('*').or(`challenger_id.eq.${me.id},opponent_id.eq.${me.id}`).order('created_at', { ascending: false }).limit(60))
   ]);
-  ST = st; MY = my; paintTodo();
+  ST = st; MY = my; paintTodo(); loadUnread();
 }
 const isOpen = m => ['pending', 'accepted', 'reported', 'disputed'].includes(m.status);
 const needsMe = m => (m.status === 'pending' && m.opponent_id === me.id) || m.status === 'accepted' || (m.status === 'reported' && m.reported_by !== me.id);
 function paintTodo() { const n = MY.filter(needsMe).length, b = document.getElementById('todoN'); b.hidden = !n; b.textContent = n > 9 ? '9+' : n; }
 const standing = (id, f) => ST.find(r => r.user_id === id && r.format === f);
 const bcPill = () => `<a class="bc" href="#/profilo" aria-label="Saldo ${num(wallet)} BC"><i>BC</i>${num(wallet)}</a>`;
-const top = (t, sub) => `<header class="top"><img src="ladder-logo.svg?v=1" alt=""><div class="ttl">${t}${sub ? `<small>${sub}</small>` : ''}</div>${bcPill()}</header>`;
+let unread = 0;
+const bell = () => `<button class="bell" data-a="notifs" aria-label="Notifiche${unread ? ', ' + unread + ' da leggere' : ''}">🔔${unread ? `<b>${unread > 9 ? '9+' : unread}</b>` : ''}</button>`;
+const top = (t, sub) => `<header class="top"><img src="ladder-logo.svg?v=1" alt=""><div class="ttl">${t}${sub ? `<small>${sub}</small>` : ''}</div>${bell()}${bcPill()}</header>`;
+async function loadUnread() { try { unread = await rpc('notif_unread_count') || 0; } catch (e) { unread = 0; } const b = document.querySelector('.top .bell'); if (b) b.outerHTML = bell(); }
 
 /* ---------- CLASSIFICA ---------- */
 async function vClassifica() {
@@ -392,6 +400,7 @@ async function vProfilo() {
     <h2 class="sec">Movimenti BC</h2>${led.length ? `<div class="lst">${led.map(l => `<div class="res"><div class="g"><b>${esc(KIND[l.kind] || l.memo || l.kind)}</b><small>${ago(l.created_at)}</small></div><span class="dl ${l.amount > 0 ? 'up' : 'dn'}">${l.amount > 0 ? '+' : ''}${num(l.amount)}</span></div>`).join('')}</div>` : '<div class="empty">Nessun movimento.</div>'}
     <h2 class="sec">Strumenti per il tavolo</h2><div class="lst menu">${TOOLS.map(([h, i, t, d]) => `<a href="${h}"><i>${i}</i><span><b>${t}</b><small>${d}</small></span><em>›</em></a>`).join('')}</div>
     <h2 class="sec">Altro</h2><div class="lst menu">
+      <button data-a="push"><i>🔔</i><span><b>Notifiche sul telefono</b><small>Avvisi per sfide e risultati, anche ad app chiusa</small></span><em>›</em></button>
       <button data-a="how"><i>❓</i><span><b>Come funziona</b><small>Sfide, Elo e scommesse in breve</small></span><em>›</em></button>
       <button data-a="install" id="inst" hidden><i>📲</i><span><b>Installa l’app</b><small>Sulla schermata Home del telefono</small></span><em>›</em></button>
       <button data-a="out"><i>⎋</i><span><b>Esci</b><small>Disconnetti questo dispositivo</small></span><em>›</em></button></div>
@@ -441,6 +450,48 @@ async function saveAvatar(img) {
   const p = P.get(me.id); if (p) p.avatar_img = img;
 }
 
+/* ---------- notifiche ---------- */
+async function notifSheet() {
+  const list = await q(sb.from('notifications').select('id,kind,title,body,url,created_at,read_at').eq('user_id', me.id).order('created_at', { ascending: false }).limit(30)).catch(() => []);
+  sheet(`<h3>Notifiche</h3>${list.length ? `<div class="lst" style="margin-top:10px">${list.map(n => `<button class="nt${n.read_at ? '' : ' new'}" data-nid="${n.id}" data-url="${esc(n.url)}"><span class="g"><b>${esc(n.title)}</b><span>${esc(n.body)}</span><small>${ago(n.created_at)}</small></span></button>`).join('')}</div>` : '<div class="empty" style="margin-top:10px"><b>Nessuna notifica</b>Qui arrivano sfide, risultati da confermare ed esiti.</div>'}
+    <div class="row" style="margin-top:14px">${list.some(n => !n.read_at) ? '<button class="btn" id="nAll">Segna tutte come lette</button>' : ''}<button class="btn" data-close>Chiudi</button></div>
+    <p class="mute small" style="text-align:center;margin:12px 0 0">Vuoi gli avvisi anche ad app chiusa? <a href="#/profilo" data-close>Profilo › Notifiche sul telefono</a></p>`, (pn, close) => {
+    pn.querySelectorAll('[data-nid]').forEach(b => b.onclick = async () => {
+      try { await rpc('notif_mark_read', { p_id: b.dataset.nid }); } catch (e) { }
+      close(); const u = b.dataset.url || '';
+      if (/^index\.html#/.test(u)) { const h = u.slice(u.indexOf('#')); if (location.hash === h) route(); else location.hash = h; } else if (u) location.href = u;
+      loadUnread();
+    });
+    const a = pn.querySelector('#nAll'); if (a) a.onclick = () => busy(a, async () => { await rpc('notif_mark_read', { p_id: null }); close(); toast('Tutte lette.'); loadUnread(); });
+  });
+}
+const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const b64 = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+async function pushState() { if (!pushOk()) return null; const r = await navigator.serviceWorker.getRegistration(); return r ? r.pushManager.getSubscription() : null; }
+async function pushSheet() {
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const sub = await pushState().catch(() => null), perm = 'Notification' in window ? Notification.permission : 'unsupported';
+  const why = !pushOk() ? (ios && !standalone ? 'Su iPhone le notifiche funzionano solo con l’app installata sulla schermata Home (Condividi › Aggiungi alla schermata Home), da iOS 16.4.' : 'Questo browser non supporta le notifiche push.')
+    : perm === 'denied' ? 'Hai bloccato le notifiche per questo sito: riattivale dalle impostazioni del browser (lucchetto vicino all’indirizzo › Notifiche).' : '';
+  sheet(`<h3>Notifiche sul telefono</h3><p class="mute small" style="margin:0">Ti avvisiamo anche ad app chiusa quando ti sfidano, quando c’è un risultato da confermare e quando una sfida si chiude.</p>
+    <div class="card" style="margin-top:14px;display:flex;align-items:center;gap:12px"><span style="font-size:1.6rem">${sub ? '🔔' : '🔕'}</span><div style="flex:1"><b>${sub ? 'Attive su questo dispositivo' : 'Spente su questo dispositivo'}</b><div class="mute small">${why || (sub ? 'Puoi provarle o spegnerle quando vuoi.' : 'Attivale con il pulsante qui sotto.')}</div></div></div>
+    <div class="row" style="margin-top:14px">${why ? '' : sub ? '<button class="btn" id="pTest">Invia una prova</button><button class="btn bad" id="pOff">Spegni</button>' : '<button class="btn gold" id="pOn">🔔 Attiva le notifiche</button>'}<button class="btn" data-close>Chiudi</button></div>`, (pn, close) => {
+    const on = pn.querySelector('#pOn'), off = pn.querySelector('#pOff'), tst = pn.querySelector('#pTest');
+    if (on) on.onclick = () => busy(on, async () => {
+      const key = await rpc('push_public_key');
+      if (!key) throw new Error('Le notifiche push non sono ancora configurate: avvisa un amministratore.');
+      if (await Notification.requestPermission() !== 'granted') throw new Error('Permesso negato: senza il permesso non possiamo avvisarti.');
+      const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+      const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) }), j = s.toJSON();
+      await rpc('push_subscribe', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: navigator.userAgent.slice(0, 300) });
+      try { await rpc('notif_set_prefs', { p_bounty: null, p_ladder: true, p_hunt: null }); } catch (e) { }
+      close(); toast('Notifiche attivate su questo dispositivo.');
+    });
+    if (off) off.onclick = () => busy(off, async () => { const s = await pushState(); if (s) { try { await rpc('push_unsubscribe', { p_endpoint: s.endpoint }); } catch (e) { } await s.unsubscribe(); } close(); toast('Notifiche spente su questo dispositivo.'); });
+    if (tst) tst.onclick = () => busy(tst, async () => { await rpc('push_send_test'); toast('Prova inviata: arriva tra pochi secondi.'); });
+  });
+}
+
 /* ---------- navigazione ---------- */
 const V = { classifica: vClassifica, sfide: vSfide, scommesse: vScommesse, profilo: vProfilo };
 let routing = 0;
@@ -465,7 +516,7 @@ document.addEventListener('click', e => {
     report: () => reportSheet(m),
     confirm: () => busy(a, async () => { const r = await rpc('ladder_confirm', { p_id: m.id }); toast('Risultato confermato: Elo aggiornato.'); await route(); }),
     dispute: () => { const why = prompt('Cosa non torna? Lo leggerà un amministratore.'); if (why && why.trim()) busy(a, async () => { await rpc('ladder_dispute', { p_id: m.id, p_reason: why.trim() }); toast('Risultato contestato: decide un amministratore.'); await route(); }); },
-    disputes: disputesSheet, how: howSheet, install: install,
+    disputes: disputesSheet, how: howSheet, install: install, notifs: notifSheet, push: pushSheet,
     photo: () => sheet(`<h3>Foto del profilo</h3><p class="mute small" style="margin:0">La vedono tutti i duellanti in classifica e nelle sfide.</p>
       <div style="display:flex;justify-content:center;margin:16px 0">${av(me.id, 'xl')}</div>
       <div class="row"><button class="btn gold" id="phNew">📷 Scegli una foto</button>${(P.get(me.id) || {}).avatar_img ? '<button class="btn bad" id="phDel">Rimuovi</button>' : ''}</div>
@@ -482,6 +533,7 @@ document.addEventListener('click', e => {
 addEventListener('hashchange', route);
 /* aggiornamento leggero quando si torna sull'app */
 document.addEventListener('visibilitychange', () => { if (!document.hidden && me && !document.querySelector('.sh')) route(); });
+setInterval(() => { if (me && !document.hidden) { loadUnread(); if (!document.querySelector('.sh')) sb.from('ladder_matches').select('id,status,challenger_id,opponent_id,reported_by').or(`challenger_id.eq.${me.id},opponent_id.eq.${me.id}`).order('created_at', { ascending: false }).limit(60).then(({ data }) => { if (data) { MY = MY.map(m => Object.assign(m, data.find(d => d.id === m.id) || {})); paintTodo(); } }); } }, 60000);
 
 /* ---------- installazione ---------- */
 let deferredInstall = null;
