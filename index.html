@@ -510,6 +510,7 @@ async function pushSheet(refused) {
     : perm === 'denied' || refused ? DENIED_MSG() : '';
   sheet(`<h3>Notifiche sul telefono</h3><p class="mute small" style="margin:0">Ti avvisiamo anche ad app chiusa quando ti sfidano, quando c’è un risultato da confermare e quando una sfida si chiude.</p>
     <div class="card" style="margin-top:14px;display:flex;align-items:center;gap:12px"><span style="font-size:1.6rem">${sub ? '🔔' : '🔕'}</span><div style="flex:1"><b>${sub ? 'Attive su questo dispositivo' : 'Spente su questo dispositivo'}</b><div class="mute small">${why || (sub ? 'Puoi provarle o spegnerle quando vuoi.' : 'Attivale con il pulsante qui sotto.')}</div></div></div>
+    <p class="mute" style="font-size:.72rem;margin:10px 2px 0;word-break:break-word">Dettagli tecnici: permesso «${'Notification' in window ? Notification.permission : 'n/d'}» · ${inApk ? 'app Android' : 'browser'} · push ${pushOk() ? 'sì' : 'no'} · ${sub ? 'registrato' : 'non registrato'} · ${esc((navigator.userAgent.match(/(Chrome|SamsungBrowser|Firefox|Version)\/[\d.]+/) || ['?'])[0])}</p>
     <div class="row" style="margin-top:14px">${why ? '' : sub ? '<button class="btn" id="pTest">Invia una prova</button><button class="btn bad" id="pOff">Spegni</button>' : '<button class="btn gold" id="pOn">🔔 Attiva le notifiche</button>'}<button class="btn" data-close>Chiudi</button></div>`, (pn, close) => {
     const on = pn.querySelector('#pOn'), off = pn.querySelector('#pOff'), tst = pn.querySelector('#pTest');
     if (on) on.onclick = () => busy(on, async () => {
