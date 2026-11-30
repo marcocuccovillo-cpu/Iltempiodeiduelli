@@ -16,3 +16,11 @@ Grafica: palette «Notte Arcana» (indaco #0c0a1d, viola #8b6bff, magenta #ff4fa
 - Si costruisce su GitHub: Actions › **APK Android** › Run workflow (parte anche da solo quando cambia `android/`). Il file `.apk` si scarica dal riepilogo dell'esecuzione (Artifacts) e, sul ramo `main` con la chiave configurata, dalla pagina **Releases**.
 - Chiave di firma: quattro secrets del repository (Settings › Secrets and variables › Actions): `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`. Senza, esce un APK «-prova» con chiave temporanea, che non si può aggiornare. Conservare la chiave: senza non si pubblicano più aggiornamenti.
 - Barra dell'indirizzo: per nasconderla Android deve verificare il dominio. Il file `android/assetlinks.json` va pubblicato in `https://marcocuccovillo-cpu.github.io/.well-known/assetlinks.json`, cioè nel repository `marcocuccovillo-cpu.github.io` (cartella `.well-known`, con un file `.nojekyll` nella radice). Finché manca, l'app funziona ma mostra in alto una barra con l'indirizzo.
+
+## Notifiche push
+Catena: una riga nuova in `notifications` → **Database Webhook** → Edge Function **`send-push`** (file `send-push.ts`) → Web Push verso i dispositivi in `push_subscriptions`.
+1. Chiavi VAPID: `npx web-push generate-vapid-keys`. La pubblica va nel database (Admin › chiave push, funzione `admin_set_push_key`), la privata solo nei secrets della funzione.
+2. Edge Function: Supabase › Edge Functions › `send-push` (incolla `send-push.ts`, Deploy). Nelle impostazioni della funzione togli «Enforce JWT verification» (il controllo lo fa il segreto del webhook).
+   Secrets (Edge Functions › Secrets): `VAPID_PUBLIC_KEY` (uguale a quella nel database), `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (es. `mailto:…`), `PUSH_WEBHOOK_SECRET` (stringa lunga a caso).
+3. Webhook: Supabase › Database › Webhooks › Create: tabella `notifications`, evento **Insert**, tipo Supabase Edge Functions › `send-push`, metodo POST, intestazione HTTP `x-webhook-secret` = lo stesso `PUSH_WEBHOOK_SECRET`.
+4. Verifica: dall'app «Invia una prova», poi in SQL `select kind, created_at, pushed_at from notifications order by created_at desc limit 5;` — se `pushed_at` è pieno la push è partita. Errori: Edge Functions › send-push › Logs.
