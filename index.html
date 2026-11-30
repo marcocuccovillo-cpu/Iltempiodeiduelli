@@ -535,7 +535,7 @@ async function pushSheet(refused) {
 /* ---------- AVVENTURA (gioco di ruolo, avventura.js caricato al primo uso) ---------- */
 const loadScript = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Impossibile caricare l’Avventura: controlla la connessione.')); document.head.appendChild(s); });
 async function vAvventura() {
-  if (!window.TempioAvventura) await loadScript('avventura.js?v=1');
+  if (!window.TempioAvventura) await loadScript('avventura.js?v=2');
   if (TempioAvventura.mounted) return;
   $app.innerHTML = '';
   const r = document.createElement('div'); document.body.appendChild(r);
