@@ -157,10 +157,11 @@ html.bm-page .sub{font-size:.92rem}
 <script src="black-market-notifiche.js?v=16"></script>
 <script src="black-market-caccia.js?v=15"></script>
 <script src="black-market-scommesse.js?v=4"></script>
-<script src="black-market-svizzera.js?v=2"></script>
+<script src="black-market-svizzera.js?v=3"></script>
+<script src="black-market-neuron.js?v=1"></script>
 <script src="black-market-inviti.js?v=3"></script>
 <script src="black-market-tessera.js?v=1"></script>
-<script src="black-market-semplice.js?v=2"></script>
+<script src="black-market-semplice.js?v=3"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 /* ============ CONFIGURAZIONE: incolla qui i due valori di Supabase (Project Settings > API) ============ */
@@ -245,6 +246,8 @@ try{if(window.BM_NOTIF)window.BM_NOTIF(BM)}catch(e){console.error('Notifiche non
 try{if(window.BM_HUNT)window.BM_HUNT(BM)}catch(e){console.error('Caccia alle taglie non caricata',e)}
 try{if(window.BM_BETS)window.BM_BETS(BM)}catch(e){console.error('Scommesse non caricate',e)}
 try{if(window.BM_SWISS)window.BM_SWISS(BM)}catch(e){console.error('Tornei svizzeri non caricati',e)}
+/* companion di Yu-Gi-Oh! NEURON: Card Game ID, eventi OTS, deck (#/neuron, #/deck/<id>) */
+try{if(window.BM_NEURON)window.BM_NEURON(BM)}catch(e){console.error('Companion NEURON non caricato',e)}
 /* ===== DASHBOARD: identità e saldo · da fare · scorciatoie · ricercati · attività · statistiche ===== */
 R['']=async()=>{const[mw,fd,hp]=await Promise.all([q(sb.from('most_wanted_v').select('*').order('bounty_value',{ascending:false}).limit(5)),q(sb.from('market_feed_v').select('*').order('at',{ascending:false}).limit(24)),BM.dashHero?BM.dashHero({parts:1}).catch(er=>({err:er.message})):null/* profilo e statistiche (black-market-moduli.js) */]);
  const h=hp&&typeof hp=='object'?hp:{},tab=sessionStorage.getItem('bm.dtab')||'bounty';
@@ -277,6 +280,7 @@ R['']=async()=>{const[mw,fd,hp]=await Promise.all([q(sb.from('most_wanted_v').se
 R.tu=async()=>{const has=new Map(navAll()),ob=BM.onb?await BM.onb().catch(()=>null):null,staff=me.role=='admin'||me.role=='organizer';
  const need=ob&&ob.unlock>0&&!staff?ob.unlock:0,lockd=k=>need&&['bets','factions','challenges'].includes(k)&&ob.played<need;
  const G=[['Il tuo account',[['p/'+me.id,'🪪','Profilo pubblico','Foto, taglie su di te, statistiche'],['wallet','👛','Wallet',BC(wallet)+' · tutti i movimenti'],R.notifiche&&['notifiche','🔔','Notifiche','Sfide, taglie e risposte'],has.has('invita')&&['invita','🤝','Invita amici','Guadagnate BC tutti e due']]],
+  ['Yu-Gi-Oh! NEURON',[R.neuron&&BM.neuronReady!==false&&['neuron','📲','NEURON companion','Card Game ID, eventi OTS, deck e banlist']]],
   ['Spendi e colleziona',[has.has('shop')&&['shop','🛍️','Shop','Premi permanenti per il profilo'],['sentiero','✦','Il Sentiero','Traguardi e badge']]],
   ['Altro',[['new','🎯','Metti una taglia','Chi batte il bersaglio incassa'],['events','🏆','Eventi e tornei','Match ufficiali WPA'],has.has('bets')&&['bets','🎲','Scommesse','Punta BC sulle sfide'],has.has('factions')&&['factions','🚩','Faction Wars','Squadre e stagioni'],has.has('challenges')&&['challenges','🥷','Underground','Sfide libere agli eventi'],['log','📜','Registro','Tutto quello che succede'],staff&&R.tessere&&['tessere','🏷️','Tessere NFC','Scrivi le tessere dei duellanti'],me.role=='admin'&&['admin','🛡️','Admin','Impostazioni e controlli']]]];
  const row=([k,i,l,d])=>lockd(k)?`<div class="bm-li off"><i aria-hidden="true">🔒</i><span><b>${l}</b><small>Si sblocca dopo ${need} sfide concluse (${ob.played}/${need})</small></span></div>`

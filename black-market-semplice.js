@@ -66,7 +66,9 @@ ${(d.results || []).length ? `<section class="bmd-s" style="margin-top:14px"><di
     /* pallino sulla scheda Sfide: sfide da accettare, da giocare o da confermare */
     let todo = 0, todoAt = 0, todoBusy = false;
     const paintDot = () => document.querySelectorAll('.bm-dot').forEach(d => { d.hidden = !todo; d.textContent = todo > 9 ? '9+' : todo });
+    const prevAS = BM.afterShell;      // altri moduli (es. NEURON) usano lo stesso aggancio
     BM.afterShell = () => {
+      if (prevAS) { try { prevAS(); } catch (e) { } }
       paintDot();
       if (todoBusy || Date.now() - todoAt < 45000 || !ladderOn() || !BM.me) return;
       todoBusy = true;
