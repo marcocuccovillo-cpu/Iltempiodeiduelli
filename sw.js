@@ -1,6 +1,6 @@
 /* Il Tempio Dei Duelli — service worker: guscio offline. Rete per prima (gli aggiornamenti arrivano subito), cache solo se si è offline. Tutti i file stanno nella stessa cartella. */
-const CACHE="tempio-v99";
-const CORE=["index.html","faq.html","gestisci-torneo.html","match-pro.html","deck-analyzer.html","duel-simulator.html","tempio.css?v=13","tempio.js?v=18","tempio-condividi.js?v=1","ladder-logo.svg?v=1","tempio-mark.png","icon-192.png?v=3","manifest.webmanifest"];
+const CACHE="tempio-v100";
+const CORE=["index.html","faq.html","gestisci-torneo.html","match-pro.html","deck-analyzer.html","duel-simulator.html","tempio.css?v=13","tempio.js?v=18","tempio-condividi.js?v=1","ladder-logo.svg?v=1","tempio-mark.png","icon-192.png?v=3","avventura.js?v=1","manifest.webmanifest"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET"||new URL(r.url).origin!==location.origin)return;

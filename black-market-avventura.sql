@@ -11,11 +11,15 @@
 --   Il pozzo del villaggio ricarica vita ed energia; ogni vittoria ridà 2 punti di energia; chi sviene torna in piazza senza perdere nulla.
 --
 --  CONVERSIONE DEI PROGRESSI della Guerra degli Eroi (alla prima apertura dell'Avventura, una volta sola; i dati vecchi NON si toccano):
---   * livello di partenza: 1 + log2(livello vecchio + 1), al massimo 8 (es. 10 → 4, 100 → 7, 600 → 8): un vantaggio, non un salto di regioni;
---   * equipaggiamento: un'arma e un'armatura del grado corrispondente all'oggetto più raro posseduto
---     (raro → «non comune», epico → «raro», leggendario/mitico → «epico»), più l'amuleto del Tempio a chi aveva un oggetto mitico;
---   * pozioni di partenza: 2 + 1 ogni 10 oggetti posseduti (massimo 10);
---   * compagni dello Stagno → alleati in battaglia (livello 1 + livello vecchio / 10, massimo 10; resta attivo quello che lo era);
+--   Un vantaggio CONTENUTO sulle statistiche e uno GRANDE sull'aspetto: chi ha giocato tanto si riconosce a colpo d'occhio.
+--   * livello di partenza: 1 + log2(livello vecchio + 1) / 2, al massimo 5 (es. 10 → 2, 100 → 4, 600 → 5);
+--   * equipaggiamento: spada di ferro e cotta di maglia a chi aveva almeno un oggetto raro; amuleto della lucciola a chi aveva un mitico;
+--   * pozioni di partenza: 2 + 1 ogni 20 oggetti posseduti (massimo 6);
+--   * compagni dello Stagno → alleati in battaglia (livello 1 + livello vecchio / 20, massimo 5; resta attivo quello che lo era).
+--     L'alleato attivo segue l'eroe sulla mappa con il suo aspetto;
+--   * aspetto: pelle, capelli e colore dell'armatura vengono dal vecchio eroe; si sbloccano mantelli e ornamenti speciali:
+--     Mantello del veterano (tutti i veterani), Mantello dell'esploratore (5+ dungeon), Mantello del cacciatore (boss sconfitti),
+--     Aura della Torre (piano 100+), Corona mitica (un oggetto mitico);
 --   * titoli: piano massimo della Torre, dungeon completati, boss sconfitti.
 --  I BC restano quelli del portafoglio (sono la moneta di tutta l'app).
 --
@@ -55,6 +59,7 @@ create table if not exists public.adv_heroes (
   pos_x numeric not null default 14, pos_y numeric not null default 25,
   title text,
   converted jsonb,                                         -- cosa è arrivato dalla Guerra degli Eroi (per mostrarlo una volta)
+  look jsonb not null default '{"skin":0,"hair":0,"body":0,"cape":"viola","aura":false,"crown":false}'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -88,6 +93,12 @@ create table if not exists public.adv_allies (
   active boolean not null default false,
   primary key (user_id, ally_id)
 );
+alter table public.adv_heroes add column if not exists look jsonb not null default '{"skin":0,"hair":0,"body":0,"cape":"viola","aura":false,"crown":false}'::jsonb;
+create table if not exists public.adv_looks (             -- mantelli e ornamenti sbloccati (quelli di base sono di tutti)
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  look_id text not null check (look_id in ('mantello_veterano','mantello_esploratore','mantello_cacciatore','aura_torre','corona_mitica')),
+  primary key (user_id, look_id)
+);
 create table if not exists public.adv_titles (
   user_id uuid not null references public.profiles(id) on delete cascade,
   title text not null,
@@ -117,9 +128,10 @@ alter table public.adv_items enable row level security;
 alter table public.adv_inventory enable row level security;
 alter table public.adv_allies enable row level security;
 alter table public.adv_titles enable row level security;
+alter table public.adv_looks enable row level security;
 alter table public.adv_battles enable row level security;
 alter table public.adv_bc_days enable row level security;
-revoke all on public.adv_heroes, public.adv_progress, public.adv_items, public.adv_inventory, public.adv_allies, public.adv_titles, public.adv_battles, public.adv_bc_days
+revoke all on public.adv_heroes, public.adv_progress, public.adv_items, public.adv_inventory, public.adv_allies, public.adv_titles, public.adv_looks, public.adv_battles, public.adv_bc_days
   from public, anon, authenticated;
 
 -- ---------- catalogo ----------
@@ -184,49 +196,63 @@ end $$;
 
 -- ---------- conversione dalla Guerra degli Eroi (una volta sola, alla nascita dell'eroe nuovo) ----------
 create or replace function public._adv_create(p_user uuid) returns void language plpgsql security definer set search_path = public as $$
-declare lvl integer := 1; old_lvl integer; best text := null; nitems integer := 0; mythic boolean := false; conv jsonb := '{}'::jsonb; w text := 'spada_legno'; a text := 'tunica';
-  st jsonb; r record; floor_ integer; dung integer; boss integer;
+declare lvl integer := 1; old_lvl integer; nitems integer := 0; maxr integer; mythic boolean := false; conv jsonb := '{}'::jsonb; geared boolean := false;
+  st jsonb; r record; floor_ integer := 0; dung integer := 0; boss integer := 0; ol jsonb; lk jsonb := '{"skin":0,"hair":0,"body":0,"cape":"viola","aura":false,"crown":false}';
 begin
   if exists (select 1 from public.adv_heroes where user_id = p_user) then return; end if;
   if to_regclass('public.game_heroes') is not null then
     execute 'select level, bosses_beaten from public.game_heroes where user_id = $1' into old_lvl, boss using p_user;
   end if;
   if old_lvl is not null then
-    lvl := least(8, 1 + floor(ln(old_lvl + 1) / ln(2))::int);
-    conv := conv || jsonb_build_object('old_level', old_lvl);
+    lvl := least(5, 1 + floor(ln(old_lvl + 1) / ln(2) / 2)::int);
     if to_regclass('public.game_inventory') is not null then
       execute $q$select count(*)::int, max(case i.rarity when 'mitico' then 6 when 'leggendario' then 5 when 'epico' then 4 when 'raro' then 3 when 'non_comune' then 2 else 1 end),
-                        bool_or(i.rarity = 'mitico')
-                   from public.game_inventory v join public.game_items i on i.id = v.item_id where v.user_id = $1$q$ into nitems, floor_, mythic using p_user;
-      best := case when coalesce(floor_, 0) >= 5 then 'epico' when floor_ = 4 then 'raro' when floor_ = 3 then 'non_comune' else null end;
-      if best = 'epico' then w := 'lama_tempio'; a := 'armatura_tempio'; elsif best = 'raro' then w := 'lama_runica'; a := 'armatura_runica'; elsif best = 'non_comune' then w := 'spada_ferro'; a := 'cotta'; end if;
-      conv := conv || jsonb_build_object('items', nitems, 'gear', best, 'mythic', coalesce(mythic, false));
+                        coalesce(bool_or(i.rarity = 'mitico'), false)
+                   from public.game_inventory v join public.game_items i on i.id = v.item_id where v.user_id = $1$q$ into nitems, maxr, mythic using p_user;
+      geared := coalesce(maxr, 0) >= 3;
     end if;
-  end if;
-  insert into public.adv_heroes (user_id, level, hp, mp, potions, converted) values (p_user, lvl, 1, 1, least(10, 2 + coalesce(nitems, 0) / 10), case when old_lvl is null then null else conv end);
-  insert into public.adv_inventory (user_id, item_id, equipped) values (p_user, 'spada_legno', w = 'spada_legno'), (p_user, 'tunica', a = 'tunica') on conflict do nothing;
-  if w <> 'spada_legno' then insert into public.adv_inventory (user_id, item_id, equipped) values (p_user, w, true), (p_user, a, true) on conflict do nothing; end if;
-  if coalesce(mythic, false) then insert into public.adv_inventory (user_id, item_id, equipped) values (p_user, 'amuleto_tempio', true) on conflict do nothing; end if;
-  -- compagni dello Stagno → alleati
-  if old_lvl is not null and to_regclass('public.game_hero_pets') is not null then
-    for r in execute 'select hp.pet_id, p.name, hp.level, hp.active from public.game_hero_pets hp join public.game_pets p on p.id = hp.pet_id where hp.user_id = $1' using p_user loop
-      insert into public.adv_allies (user_id, ally_id, name, level, active) values (p_user, r.pet_id, r.name, least(10, 1 + r.level / 10), r.active) on conflict do nothing;
-    end loop;
-  end if;
-  if not exists (select 1 from public.adv_allies where user_id = p_user and active) then
-    update public.adv_allies set active = true where user_id = p_user and ally_id = (select ally_id from public.adv_allies where user_id = p_user order by level desc, ally_id limit 1);
-  end if;
-  -- titoli dai traguardi passati
-  if old_lvl is not null then
     if to_regclass('public.game_tower') is not null then
       execute 'select greatest(best_floor, coalesce((to_jsonb(t)->>''record_floor'')::int, 0)) from public.game_tower t where user_id = $1' into floor_ using p_user;
-      if coalesce(floor_, 0) >= 10 then insert into public.adv_titles values (p_user, 'Scalatore della Torre · piano ' || floor_, 10 + floor_) on conflict do nothing; end if;
     end if;
     if to_regclass('public.game_dungeon_progress') is not null then
       execute 'select count(*)::int from public.game_dungeon_progress where user_id = $1 and clears > 0' into dung using p_user;
-      if coalesce(dung, 0) >= 5 then insert into public.adv_titles values (p_user, 'Esploratore di ' || dung || ' dungeon', dung) on conflict do nothing; end if;
     end if;
-    if coalesce(boss, 0) >= 1 then insert into public.adv_titles values (p_user, 'Cacciatore di boss', 5 + boss) on conflict do nothing; end if;
+    if to_regclass('public.game_hero_looks') is not null then
+      execute 'select look from public.game_hero_looks where user_id = $1' into ol using p_user;
+      if ol is not null then
+        lk := lk || jsonb_build_object('skin', least(5, greatest(0, coalesce((ol->>'skin')::int, 0))), 'hair', least(7, greatest(0, coalesce((ol->>'hair')::int, 0))),
+                                       'body', least(7, greatest(0, coalesce((ol->>'armor')::int, 0))));
+      end if;
+    end if;
+    floor_ := coalesce(floor_, 0); dung := coalesce(dung, 0); boss := coalesce(boss, 0);
+    lk := lk || jsonb_build_object('cape', 'mantello_veterano', 'aura', floor_ >= 100, 'crown', mythic);
+    conv := jsonb_build_object('old_level', old_lvl, 'items', coalesce(nitems, 0), 'gear', geared, 'mythic', mythic, 'floor', floor_, 'dungeons', dung, 'bosses', boss);
+  end if;
+  insert into public.adv_heroes (user_id, level, hp, mp, potions, converted, look)
+    values (p_user, lvl, 1, 1, least(6, 2 + coalesce(nitems, 0) / 20), case when old_lvl is null then null else conv end, lk);
+  insert into public.adv_inventory (user_id, item_id, equipped) values (p_user, 'spada_legno', not geared), (p_user, 'tunica', not geared) on conflict do nothing;
+  if geared then insert into public.adv_inventory (user_id, item_id, equipped) values (p_user, 'spada_ferro', true), (p_user, 'cotta', true) on conflict do nothing; end if;
+  if mythic then insert into public.adv_inventory (user_id, item_id, equipped) values (p_user, 'amuleto_lucciola', true) on conflict do nothing; end if;
+  if old_lvl is not null then
+    -- compagni dello Stagno → alleati (aspetto compreso: l'id è quello del compagno)
+    if to_regclass('public.game_hero_pets') is not null then
+      for r in execute 'select hp.pet_id, p.name, hp.level, hp.active from public.game_hero_pets hp join public.game_pets p on p.id = hp.pet_id where hp.user_id = $1' using p_user loop
+        insert into public.adv_allies (user_id, ally_id, name, level, active) values (p_user, r.pet_id, r.name, least(5, 1 + r.level / 20), r.active) on conflict do nothing;
+      end loop;
+      if not exists (select 1 from public.adv_allies where user_id = p_user and active) then
+        update public.adv_allies set active = true where user_id = p_user and ally_id = (select ally_id from public.adv_allies where user_id = p_user order by level desc, ally_id limit 1);
+      end if;
+    end if;
+    -- ornamenti sbloccati
+    insert into public.adv_looks values (p_user, 'mantello_veterano') on conflict do nothing;
+    if dung >= 5 then insert into public.adv_looks values (p_user, 'mantello_esploratore') on conflict do nothing; end if;
+    if boss >= 1 then insert into public.adv_looks values (p_user, 'mantello_cacciatore') on conflict do nothing; end if;
+    if floor_ >= 100 then insert into public.adv_looks values (p_user, 'aura_torre') on conflict do nothing; end if;
+    if mythic then insert into public.adv_looks values (p_user, 'corona_mitica') on conflict do nothing; end if;
+    -- titoli dai traguardi passati
+    if floor_ >= 10 then insert into public.adv_titles values (p_user, 'Scalatore della Torre · piano ' || floor_, 10 + floor_) on conflict do nothing; end if;
+    if dung >= 5 then insert into public.adv_titles values (p_user, 'Esploratore di ' || dung || ' dungeon', dung) on conflict do nothing; end if;
+    if boss >= 1 then insert into public.adv_titles values (p_user, 'Cacciatore di boss', 5 + boss) on conflict do nothing; end if;
     insert into public.adv_titles values (p_user, 'Veterano della Guerra degli Eroi', 1) on conflict do nothing;
     update public.adv_heroes set title = (select title from public.adv_titles where user_id = p_user order by rank desc limit 1) where user_id = p_user;
   end if;
@@ -251,6 +277,7 @@ begin
                        from public.adv_inventory v2 join public.adv_items i on i.id = v2.item_id where v2.user_id = v), '[]'::jsonb),
     'allies', coalesce((select jsonb_agg(jsonb_build_object('id', ally_id, 'name', name, 'level', level, 'active', active) order by active desc, level desc, name) from public.adv_allies where user_id = v), '[]'::jsonb),
     'titles', coalesce((select jsonb_agg(title order by rank desc) from public.adv_titles where user_id = v), '[]'::jsonb),
+    'look', h.look, 'looks', coalesce((select jsonb_agg(look_id order by look_id) from public.adv_looks where user_id = v), '[]'::jsonb),
     'bc_today', coalesce((select bc from public.adv_bc_days where user_id = v and day = (now() at time zone 'Europe/Rome')::date), 0), 'bc_day', coalesce(public._setting('adv_bc_day'), 200),
     'battle', (select jsonb_build_object('id', b.id, 'foe', b.foe, 'foe_hp', b.foe_hp, 'foe_max', b.foe_max) || public._adv_foe(b.foe) from public.adv_battles b where b.user_id = v and b.status = 'open' order by created_at desc limit 1));
 end $$;
@@ -279,6 +306,32 @@ begin
   if p_ally is not null and not exists (select 1 from public.adv_allies where user_id = v and ally_id = p_ally) then raise exception 'Alleato inesistente'; end if;
   update public.adv_allies set active = (ally_id = p_ally) where user_id = v;
   return public._adv_stats(v);
+end $$;
+
+-- aspetto: pelle (0–5), capelli (0–7), armatura (0–7), mantello (di base o sbloccato), aura e corona solo se sbloccate
+create or replace function public.adv_set_look(p_look jsonb) returns jsonb language plpgsql security definer set search_path = public as $$
+declare v uuid := public._need_role(array['user','organizer','moderator','admin']::public.app_role[]); cur jsonb; c text; mine text[];
+begin
+  if p_look is null or jsonb_typeof(p_look) <> 'object' then raise exception 'Aspetto non valido'; end if;
+  select look into cur from public.adv_heroes where user_id = v for update;
+  if cur is null then raise exception 'Apri prima l''Avventura'; end if;
+  select coalesce(array_agg(look_id), '{}') into mine from public.adv_looks where user_id = v;
+  if p_look ? 'skin' then cur := cur || jsonb_build_object('skin', least(5, greatest(0, (p_look->>'skin')::int))); end if;
+  if p_look ? 'hair' then cur := cur || jsonb_build_object('hair', least(7, greatest(0, (p_look->>'hair')::int))); end if;
+  if p_look ? 'body' then cur := cur || jsonb_build_object('body', least(7, greatest(0, (p_look->>'body')::int))); end if;
+  if p_look ? 'cape' then c := p_look->>'cape';
+    if c not in ('viola','smeraldo','cremisi','notte') and not (c = any (mine)) then raise exception 'Mantello non sbloccato'; end if;
+    cur := cur || jsonb_build_object('cape', c); end if;
+  if p_look ? 'aura' then if (p_look->>'aura')::boolean and not ('aura_torre' = any (mine)) then raise exception 'Aura non sbloccata'; end if; cur := cur || jsonb_build_object('aura', (p_look->>'aura')::boolean); end if;
+  if p_look ? 'crown' then if (p_look->>'crown')::boolean and not ('corona_mitica' = any (mine)) then raise exception 'Corona non sbloccata'; end if; cur := cur || jsonb_build_object('crown', (p_look->>'crown')::boolean); end if;
+  update public.adv_heroes set look = cur, updated_at = now() where user_id = v;
+  return cur;
+end $$;
+create or replace function public.adv_set_title(p_title text) returns void language plpgsql security definer set search_path = public as $$
+declare v uuid := public._need_role(array['user','organizer','moderator','admin']::public.app_role[]);
+begin
+  if p_title is not null and not exists (select 1 from public.adv_titles where user_id = v and title = p_title) then raise exception 'Titolo non posseduto'; end if;
+  update public.adv_heroes set title = p_title where user_id = v;
 end $$;
 
 -- ---------- missioni: ogni evento della mappa passa da qui, nell'ordine giusto ----------
@@ -400,8 +453,8 @@ end $$;
 revoke all on function public._adv_foe(text), public._adv_need(integer), public._adv_get(uuid, text), public._adv_set(uuid, text, integer), public._adv_stats(uuid),
   public._adv_gain(uuid, integer, integer, boolean, text, uuid), public._adv_create(uuid) from public, anon, authenticated;
 revoke all on function public.adv_state(), public.adv_save_pos(text, numeric, numeric), public.adv_equip(text), public.adv_set_ally(text), public.adv_event(text, text),
-  public.adv_battle_start(text), public.adv_battle_act(uuid, text) from public, anon;
+  public.adv_battle_start(text), public.adv_battle_act(uuid, text), public.adv_set_look(jsonb), public.adv_set_title(text) from public, anon;
 grant execute on function public.adv_state(), public.adv_save_pos(text, numeric, numeric), public.adv_equip(text), public.adv_set_ally(text), public.adv_event(text, text),
-  public.adv_battle_start(text), public.adv_battle_act(uuid, text) to authenticated;
+  public.adv_battle_start(text), public.adv_battle_act(uuid, text), public.adv_set_look(jsonb), public.adv_set_title(text) to authenticated;
 
 commit;
