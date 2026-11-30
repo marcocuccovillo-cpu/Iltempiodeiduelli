@@ -107,7 +107,7 @@ details[open]>summary::after{content:"−"}
   .tm-bar .tm-home{display:block;flex:none;width:34px;height:34px;border-radius:9px;overflow:hidden;box-shadow:0 0 12px rgba(var(--ac-rgb),.35)}
   .tm-bar img{width:34px;height:34px;object-fit:cover;display:block}
   .tm-bar span{font:700 1.02rem var(--disp);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tm-tb{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:950;height:var(--tb-h);padding:0 4px env(safe-area-inset-bottom,0px);background:rgba(var(--deep-rgb),.96);border-top:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 -6px 24px rgba(0,0,0,.5)}
+  .tm-tb{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:950;height:var(--tb-h);padding:0 4px env(safe-area-inset-bottom,0px);background:rgba(var(--deep-rgb),.96);border-top:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 -6px 24px rgba(0,0,0,.5)}
   .tm-tb a,.tm-tb button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;height:62px;border:0;background:none;color:var(--mu);font:600 .7rem var(--ui);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .tm-tb i{display:grid;place-items:center;width:46px;height:30px;border-radius:16px;font-style:normal;font-size:1.25rem;line-height:1;transition:background .2s,transform .2s}
   .tm-tb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}

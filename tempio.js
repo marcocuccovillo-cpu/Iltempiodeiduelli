@@ -5,9 +5,7 @@
    Il Sentiero e Invita amici non sono più nel menu globale: stanno tra le sezioni del Black Market. */
 (function () {
   var NAV = [
-    ['Home', 'index.html', '⌂', ''],
-    ['Black Market', 'black-market.html', '◈', 'bm'],
-    ['La guerra degli Eroi', 'eroi.html', '⚜', ''],
+    ['Ladder', 'index.html', '⌂', ''],
     ['Duel Simulator', 'duel-simulator.html', '♠', ''],
     ['Gestisci torneo', 'gestisci-torneo.html', '♜', ''],
     ['Match Pro', 'match-pro.html', '⏱', ''],
@@ -15,9 +13,9 @@
     ['FAQ', 'faq.html', '?', 'faq']
   ];
   /* il Sentiero vive nel Black Market: lì si accende la voce Black Market */
-  var ALIAS = { 'sentiero.html': 'black-market.html' };
+  var ALIAS = {};
   var TOOLS = ['duel-simulator.html', 'gestisci-torneo.html', 'match-pro.html', 'deck-analyzer.html'];
-  var TAB = [['Home', 'index.html', '⌂'], ['Black Market', 'black-market.html', '◈'], ['Eroi', 'eroi.html', '⚜'], ['Strumenti', '#strumenti', '🧰'], ['FAQ', 'faq.html', '?']];
+  var TAB = [['Ladder', 'index.html', '⌂'], ['Strumenti', '#strumenti', '🧰'], ['FAQ', 'faq.html', '?']];
   var TITLE = { 'index.html': 'Il Tempio Dei Duelli', 'black-market.html': 'Black Market', 'sentiero.html': 'Il Sentiero', 'eroi.html': 'La guerra degli Eroi', 'duel-simulator.html': 'Duel Simulator', 'gestisci-torneo.html': 'Gestisci torneo', 'match-pro.html': 'Match Pro', 'deck-analyzer.html': 'Deck Analyzer', 'faq.html': 'Domande frequenti' };
   /* ---- link d'invito: index.html?invito=CODICE → si ricorda il codice (lo usa il Black Market alla registrazione) e si pulisce l'indirizzo ---- */
   try {
