@@ -1,7 +1,7 @@
 # Costruisce l'APK Android "Ladder del Tempio" (Trusted Web Activity: apre il sito in Chrome a schermo intero, notifiche comprese).
 # Parte da solo quando cambia la cartella android/ (o questo file), oppure a mano: Actions › APK Android › Run workflow.
 # Firma: con i quattro secrets KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD (Settings › Secrets and variables › Actions)
-# l'APK è firmato con la chiave del Tempio e, sul ramo main, viene pubblicato anche come Release scaricabile.
+# l'APK è firmato con la chiave del Tempio e viene pubblicato anche come Release scaricabile.
 # Senza i secrets esce un APK «di prova» firmato con una chiave temporanea: si installa, ma non si potrà aggiornare sopra.
 name: APK Android
 on:
@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -51,13 +51,13 @@ jobs:
           N="ladder-del-tempio-1.0.${{ github.run_number }}$([ "$SIGNED" = 1 ] || echo '-prova').apk"
           cp android/app/build/outputs/apk/release/app-release.apk "$N"
           echo "APK=$N" >> "$GITHUB_ENV"
-          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$N" | head -5 || true
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$N" | head -3 || true
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ env.APK }}
           path: ${{ env.APK }}
       - name: Pubblica la Release
-        if: env.SIGNED == '1' && github.ref == 'refs/heads/main'
+        if: env.SIGNED == '1'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-1.0.${{ github.run_number }}
