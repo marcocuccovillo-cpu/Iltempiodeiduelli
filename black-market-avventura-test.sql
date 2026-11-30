@@ -48,18 +48,19 @@ begin
     insert into public.game_tower (user_id, best_floor, record_floor) values (vet, 1049, 1050) on conflict (user_id) do update set best_floor = 1049, record_floor = 1050;
     insert into public.game_dungeon_progress (user_id, dungeon_no, clears) select vet, no, 1 from public.game_dungeons order by no limit 6 on conflict do nothing;
     s := public.adv_state();
-    assert (s->'hero'->>'level')::int = 8, format('A2: livello 8 (%s)', s->'hero'->>'level');
-    assert (s->'converted'->>'old_level')::int = 300 and s->'converted'->>'gear' = 'epico', format('A2: conversione (%s)', s->'converted');
-    assert exists (select 1 from jsonb_array_elements(s->'items') x where x->>'id' = 'lama_tempio' and (x->>'equipped')::boolean), 'A2: Lama del Tempio indossata';
-    assert exists (select 1 from jsonb_array_elements(s->'items') x where x->>'id' = 'amuleto_tempio'), 'A2: amuleto del Tempio (aveva un mitico)';
-    assert (s->'hero'->>'potions')::int = 3, format('A2: pozioni (%s)', s->'hero'->>'potions');
-    assert jsonb_array_length(s->'allies') = 2 and (s->'allies'->0->>'active')::boolean and s->'allies'->0->>'name' = 'Tartaruga Muschio' and (s->'hero'->'ally'->>'level')::int = 2, format('A2: alleati (%s)', s->'allies');
+    assert (s->'hero'->>'level')::int = 5, format('A2: livello 5 (%s)', s->'hero'->>'level');
+    assert (s->'converted'->>'old_level')::int = 300 and (s->'converted'->>'gear')::boolean, format('A2: conversione (%s)', s->'converted');
+    assert exists (select 1 from jsonb_array_elements(s->'items') x where x->>'id' = 'spada_ferro' and (x->>'equipped')::boolean), 'A2: spada di ferro indossata';
+    assert exists (select 1 from jsonb_array_elements(s->'items') x where x->>'id' = 'amuleto_lucciola'), 'A2: amuleto della lucciola (aveva un mitico)';
+    assert (s->'hero'->>'potions')::int = 2, format('A2: pozioni (%s)', s->'hero'->>'potions');
+    assert jsonb_array_length(s->'allies') = 2 and (s->'allies'->0->>'active')::boolean and s->'allies'->0->>'name' = 'Tartaruga Muschio' and (s->'hero'->'ally'->>'level')::int = 1, format('A2: alleati (%s)', s->'allies');
+    assert jsonb_array_length(s->'looks') = 5 and s->'look'->>'cape' = 'mantello_veterano' and (s->'look'->>'aura')::boolean and (s->'look'->>'crown')::boolean, format('A2: aspetto (%s / %s)', s->'look', s->'looks');
     assert s->'hero'->>'title' like 'Scalatore della Torre · piano 1050%' and jsonb_array_length(s->'titles') = 4, format('A2: titoli (%s / %s)', s->'hero'->>'title', s->'titles');
     s := public.adv_state();
-    assert (select count(*) from public.adv_heroes where user_id = vet) = 1 and (s->'hero'->>'level')::int = 8, 'A2: la conversione avviene una volta sola';
+    assert (select count(*) from public.adv_heroes where user_id = vet) = 1 and (s->'hero'->>'level')::int = 5, 'A2: la conversione avviene una volta sola';
     assert (select level from public.game_heroes where user_id = vet) = 300, 'A2: i dati vecchi restano';
-    insert into t_log (msg) values (format('OK A2 — veterano livello 300 → livello 8, %s, %s PV, attacco %s, alleato %s, titolo «%s»',
-      s->'converted'->>'gear', s->'hero'->>'max_hp', s->'hero'->>'atk', s->'hero'->'ally'->>'name', s->'hero'->>'title'));
+    insert into t_log (msg) values (format('OK A2 — veterano livello 300 → livello 5, %s PV, attacco %s (eroe nuovo: 70 / 12), alleato %s, %s ornamenti, titolo «%s»',
+      s->'hero'->>'max_hp', s->'hero'->>'atk', s->'hero'->'ally'->>'name', jsonb_array_length(s->'looks'), s->'hero'->>'title'));
   else insert into t_log (msg) values ('-- A2 saltato: la Guerra degli Eroi non è installata');
   end if;
 
@@ -125,9 +126,19 @@ begin
   perform pg_temp.as_('Vet');
   assert pg_temp.err('select public.adv_equip(''lama_runica'')') like '%Non hai%', 'A8: solo oggetti posseduti';
   r := public.adv_equip('spada_legno'); s := public.adv_state();
-  assert not exists (select 1 from jsonb_array_elements(s->'items') x where x->>'id' = 'lama_tempio' and (x->>'equipped')::boolean), 'A8: un oggetto per posto';
+  assert not exists (select 1 from jsonb_array_elements(s->'items') x where x->>'id' = 'spada_ferro' and (x->>'equipped')::boolean), 'A8: un oggetto per posto';
   perform public.adv_set_ally('pet_ranocchio'); s := public.adv_state(); assert (s->'hero'->'ally'->>'name') = 'Ranocchio Scintilla', 'A8: cambio alleato';
   insert into t_log (msg) values ('OK A8 — equipaggiamento e alleati: un oggetto per posto, solo ciò che si possiede');
+
+  -- A10: aspetto
+  r := public.adv_set_look('{"cape":"mantello_cacciatore","skin":9,"aura":false}');
+  assert r->>'cape' = 'mantello_cacciatore' and (r->>'skin')::int = 5 and not (r->>'aura')::boolean, format('A10: veterano (%s)', r);
+  perform pg_temp.as_('Nuova');
+  assert pg_temp.err('select public.adv_set_look(''{"cape":"mantello_veterano"}'')') like '%non sbloccato%', 'A10: mantello del veterano solo ai veterani';
+  assert pg_temp.err('select public.adv_set_look(''{"aura":true}'')') like '%non sbloccata%', 'A10: aura solo dalla Torre';
+  r := public.adv_set_look('{"cape":"smeraldo","hair":3}'); assert r->>'cape' = 'smeraldo' and (r->>'hair')::int = 3, 'A10: mantelli di base per tutti';
+  assert pg_temp.err('select public.adv_set_title(''Scalatore della Torre · piano 1050'')') like '%non posseduto%', 'A10: titoli solo propri';
+  insert into t_log (msg) values ('OK A10 — aspetto: mantelli di base per tutti, ornamenti speciali solo a chi li ha guadagnati');
 
   -- A9: niente accesso diretto alle tabelle
   assert pg_temp.err('set local role authenticated; select count(*) from public.adv_heroes') like '%permission%', 'A9: tabelle chiuse';

@@ -3,6 +3,8 @@
 -- La Guerra degli Eroi non viene toccata.
 begin;
 drop function if exists public.adv_state();
+drop function if exists public.adv_set_look(jsonb);
+drop function if exists public.adv_set_title(text);
 drop function if exists public.adv_save_pos(text, numeric, numeric);
 drop function if exists public.adv_equip(text);
 drop function if exists public.adv_set_ally(text);
@@ -16,6 +18,6 @@ drop function if exists public._adv_set(uuid, text, integer);
 drop function if exists public._adv_get(uuid, text);
 drop function if exists public._adv_need(integer);
 drop function if exists public._adv_foe(text);
-drop table if exists public.adv_bc_days, public.adv_battles, public.adv_titles, public.adv_allies, public.adv_inventory, public.adv_items, public.adv_progress, public.adv_heroes;
+drop table if exists public.adv_bc_days, public.adv_battles, public.adv_titles, public.adv_looks, public.adv_allies, public.adv_inventory, public.adv_items, public.adv_progress, public.adv_heroes;
 delete from public.system_settings where key in ('adv_enabled', 'adv_bc_day');
 commit;
