@@ -515,9 +515,11 @@ async function pushSheet() {
     if (on) on.onclick = () => busy(on, async () => {
       const key = await rpc('push_public_key');
       if (!key) throw new Error('Le notifiche push non sono ancora configurate: avvisa un amministratore.');
-      if (await Notification.requestPermission() !== 'granted') { close(); pushSheet(); throw new Error('Permesso negato dal telefono: guarda le istruzioni nel riquadro.'); }
-      const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
-      const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) }), j = s.toJSON();
+      const within = (pr, ms, msg) => Promise.race([pr, new Promise((_, no) => setTimeout(() => no(new Error(msg)), ms))]);
+      const perm = await within(Notification.requestPermission(), 30000, 'Il telefono non ha risposto alla richiesta di permesso. Aggiorna l’app Ladder all’ultima versione e riprova.');
+      if (perm !== 'granted') { close(); pushSheet(); throw new Error('Permesso negato dal telefono: guarda le istruzioni nel riquadro.'); }
+      const reg = await navigator.serviceWorker.register('sw.js'); await within(navigator.serviceWorker.ready, 15000, 'Il servizio dell’app non è partito: chiudi e riapri l’app, poi riprova.');
+      const s = await within(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(key) }), 30000, 'Il servizio delle notifiche di Chrome non ha risposto: controlla la connessione e riprova.'), j = s.toJSON();
       await rpc('push_subscribe', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: navigator.userAgent.slice(0, 300) });
       try { await rpc('notif_set_prefs', { p_bounty: null, p_ladder: true, p_hunt: null }); } catch (e) { }
       close(); toast('Notifiche attivate su questo dispositivo.');
