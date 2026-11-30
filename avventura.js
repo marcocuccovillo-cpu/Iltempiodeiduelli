@@ -121,10 +121,15 @@ window.TempioAvventura = (function () {
     R.lamps = [[8, 19], [9, 6], [22, 7], [39, 15], [38, 28]].map(([x, y], i) => add('plamp', x, y, 1, 1, { i }));
     R.net = add('net', 4, 22, 1, 1, { walk: 1 });
     R.hut = add('hut', 36, 3, 3, 2);
-    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const t = g[idx(x, y)], k = idx(x, y); if (solid[k] || PATHY(t)) continue;
+    // un albero si pianta solo se non chiude nessun passaggio: tutto ciò che si raggiungeva dall'arrivo resta raggiungibile
+    const reach = () => { const seen = new Uint8Array(MW * MH), st = [idx(22, 31)]; seen[st[0]] = 1; let n = 0; while (st.length) { const c = st.pop(), x = c % MW, y = (c - x) / MW; n++;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy, j = idx(nx, ny); if (free(nx, ny) && !seen[j]) { seen[j] = 1; st.push(j); } } } return n; };
+    let open = reach(); const tree = (k, x, y) => { solid[idx(x, y)] = 1; const n = reach(); if (n < open - 1) { solid[idx(x, y)] = 0; return; } open = n; add(k, x, y); };
+    const keep = (x, y) => Math.abs(x - R.net.x) <= 1 && Math.abs(y - R.net.y) <= 1;   // niente alberi sopra o intorno alla rete di Bruno
+    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const t = g[idx(x, y)], k = idx(x, y); if (solid[k] || PATHY(t) || keep(x, y)) continue;
       if (t == 9 || t == 10) { if (y >= 22 && y <= 32 && x >= 16 && x <= 30) { if (rnd() < .05 && !(x >= 19 && x <= 27)) add('flower', x, y, 1, 1, { walk: 1, c: ['#c9b8ff', '#9fe8ff', '#ffe08a'][Math.floor(rnd() * 3)] }); continue; }
         const nearPath = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => inb(x + dx, y + dy) && PATHY(g[idx(x + dx, y + dy)]));
-        const r = rnd(); if (!nearPath && r < .09) add(rnd() < .6 ? 'cypress' : 'deadtree', x, y); else if (r < .2) add('reed', x, y, 1, 1, { walk: 1, ph: rnd() * 6 }); else if (r < .25) add('shroom', x, y, 1, 1, { walk: 1, ph: rnd() * 6, teal: 1 }); }
+        const r = rnd(); if (!nearPath && r < .09) tree(rnd() < .6 ? 'cypress' : 'deadtree', x, y); else if (r < .2) add('reed', x, y, 1, 1, { walk: 1, ph: rnd() * 6 }); else if (r < .25) add('shroom', x, y, 1, 1, { walk: 1, ph: rnd() * 6, teal: 1 }); }
       else if (t == 7 && rnd() < .05) add('lily', x, y, 1, 1, { walk: 1, ph: rnd() * 6 }); }
     R.NPC = npcs({ ilde: { n: 'Nonna Ilde', x: 25, y: 25, c: '#ead2bc', cape: '#3f7a6a', hair: '#dcd8e8', lt: 'I', staff: 1 }, bruno: { n: 'Bruno il barcaiolo', x: 19, y: 27, c: '#c99a74', cape: '#8f5a3a', hair: '#3a2416', lt: 'B' } });
     R.ZONES = { west: [3, 5, 15, 25, 'toad'], east: [32, 13, 42, 31, 'toad'], centre: [16, 5, 28, 13, 'will'] }; R.home = [23, 27];
@@ -420,7 +425,7 @@ window.TempioAvventura = (function () {
     const W0 = RG.well; if (tx == W0.x && (ty == W0.y || ty == W0.y - 1)) return () => goTo(W0.x, W0.y, 1, useWell);
     if (pal()) {
       for (const l of RG.lamps) if (l.x == tx && (l.y == ty || l.y - 1 == ty)) return () => goTo(l.x, l.y, 1, () => lightLamp(l.i));
-      const n = RG.net; if (n.x == tx && n.y == ty && bq() < 2) return () => goTo(n.x, n.y, 0, takeNet);
+      const n = RG.net; if (Math.abs(n.x - tx) <= 0 && Math.abs(n.y - ty) <= 1 && bq() < 2) return () => goTo(n.x, n.y, 1, takeNet);
       const hu = RG.hut; if (tx >= hu.x && tx < hu.x + hu.w && ty >= hu.y - 1 && ty < hu.y + hu.h) return () => goTo(hu.x + 1, hu.y + hu.h, 1, useHut);
       if (ty >= 32 && tx >= 19 && tx <= 24) return () => goTo(22, 32, 0, () => travel('valle'));
     } else {
