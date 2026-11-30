@@ -15,6 +15,11 @@ android {
         targetSdk 34
         versionCode ver
         versionName "1.0.${ver}"
+        // valori scritti per esteso nel manifest: Android NON risolve i riferimenti @string in <meta-data android:value> e in <data android:host>
+        manifestPlaceholders = [
+            hostName : 'marcocuccovillo-cpu.github.io',
+            launchUrl: 'https://marcocuccovillo-cpu.github.io/Iltempiodeiduelli/index.html'
+        ]
     }
     signingConfigs {
         release {

@@ -1,7 +1,7 @@
 # Costruisce l'APK Android "Ladder del Tempio" (Trusted Web Activity: apre il sito in Chrome a schermo intero, notifiche comprese).
 # Parte da solo quando cambia la cartella android/ (o questo file), oppure a mano: Actions › APK Android › Run workflow.
 # Firma: con i quattro secrets KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD (Settings › Secrets and variables › Actions)
-# l'APK è firmato con la chiave del Tempio e, sul ramo main, viene pubblicato anche come Release scaricabile.
+# l'APK è firmato con la chiave del Tempio e viene pubblicato anche come Release scaricabile.
 # Senza i secrets esce un APK «di prova» firmato con una chiave temporanea: si installa, ma non si potrà aggiornare sopra.
 name: APK Android
 on:
@@ -57,7 +57,7 @@ jobs:
           name: ${{ env.APK }}
           path: ${{ env.APK }}
       - name: Pubblica la Release
-        if: env.SIGNED == '1' && github.ref == 'refs/heads/main'
+        if: env.SIGNED == '1'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-1.0.${{ github.run_number }}
