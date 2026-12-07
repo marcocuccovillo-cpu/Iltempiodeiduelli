@@ -1,22 +1,16 @@
 /* tempio.js — navigazione globale e registrazione del service worker. Tutti i percorsi sono relativi alla cartella della pagina.
    Computer e tablet larghi: menu a colonna a sinistra.
-   Smartphone: barra in alto con il nome della pagina + BARRA IN BASSO come nelle app (Home, Black Market, Eroi, Strumenti, FAQ);
-   «Strumenti» apre un foglio dal basso con Duel Simulator, Gestisci torneo, Match Pro, Deck Analyzer e Installa app.
+   Smartphone: barra in alto con il nome della pagina + BARRA IN BASSO (Ladder, Installa, FAQ).
    Il Sentiero e Invita amici non sono più nel menu globale: stanno tra le sezioni del Black Market. */
 (function () {
   var NAV = [
     ['Ladder', 'index.html', '⌂', ''],
-    ['Duel Simulator', 'duel-simulator.html', '♠', ''],
-    ['Gestisci torneo', 'gestisci-torneo.html', '♜', ''],
-    ['Match Pro', 'match-pro.html', '⏱', ''],
-    ['Deck Analyzer', 'deck-analyzer.html', '▤', ''],
     ['FAQ', 'faq.html', '?', 'faq']
   ];
   /* il Sentiero vive nel Black Market: lì si accende la voce Black Market */
   var ALIAS = {};
-  var TOOLS = ['duel-simulator.html', 'gestisci-torneo.html', 'match-pro.html', 'deck-analyzer.html'];
-  var TAB = [['Ladder', 'index.html', '⌂'], ['Strumenti', '#strumenti', '🧰'], ['FAQ', 'faq.html', '?']];
-  var TITLE = { 'index.html': 'Ladder del Tempio', 'black-market.html': 'Black Market', 'sentiero.html': 'Il Sentiero', 'eroi.html': 'La guerra degli Eroi', 'duel-simulator.html': 'Duel Simulator', 'gestisci-torneo.html': 'Gestisci torneo', 'match-pro.html': 'Match Pro', 'deck-analyzer.html': 'Deck Analyzer', 'faq.html': 'Domande frequenti' };
+  var TAB = [['Ladder', 'index.html', '⌂'], ['Installa', '#installa', '⤓'], ['FAQ', 'faq.html', '?']];
+  var TITLE = { 'index.html': 'VERTEX Duel League', 'admin.html': 'Pannello amministratore', 'black-market.html': 'Black Market', 'sentiero.html': 'Il Sentiero', 'eroi.html': 'La guerra degli Eroi', 'faq.html': 'Domande frequenti' };
   /* ---- link d'invito: index.html?invito=CODICE → si ricorda il codice (lo usa il Black Market alla registrazione) e si pulisce l'indirizzo ---- */
   try {
     var inv = /[?&]invito=([A-Za-z0-9]{6})(?:&|$)/.exec(location.search);
@@ -81,35 +75,19 @@
     bar.className = 'tm-bar';
     bar.innerHTML = '<a class="tm-home" href="index.html" aria-label="Home"><img src="vertex-logo.svg?v=1" alt=""></a><span>' + (TITLE[page()] || document.title.split('—')[0].trim() || 'Il Tempio Dei Duelli') + '</span>';
     /* barra in basso (smartphone) */
-    var isTool = TOOLS.indexOf(cur) >= 0;
     var tb = document.createElement('nav');
     tb.className = 'tm-tb'; tb.id = 'tmTb'; tb.setAttribute('aria-label', 'Navigazione principale');
     tb.innerHTML = TAB.map(function (n) {
-      var on = n[1] === '#strumenti' ? isTool : n[1] === cur;
-      if (n[1] === '#strumenti') return '<button type="button" id="tmTools" aria-haspopup="dialog" aria-expanded="false"' + (on ? ' aria-current="page"' : '') + '><i aria-hidden="true">' + n[2] + '</i><span>' + n[0] + '</span></button>';
-      return '<a href="' + n[1] + '"' + (on ? ' aria-current="page"' : '') + '><i aria-hidden="true">' + n[2] + '</i><span>' + n[0] + '</span></a>';
+      if (n[1] === '#installa') return '<button type="button" id="tmI2"><i aria-hidden="true">' + n[2] + '</i><span>' + n[0] + '</span></button>';
+      return '<a href="' + n[1] + '"' + (n[1] === cur ? ' aria-current="page"' : '') + '><i aria-hidden="true">' + n[2] + '</i><span>' + n[0] + '</span></a>';
     }).join('');
-    /* foglio «Strumenti» */
-    var sh = document.createElement('div');
-    sh.className = 'tm-sh'; sh.id = 'tmSh'; sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-label', 'Strumenti'); sh.hidden = true;
-    sh.innerHTML = '<div class="tm-shb"><div class="tm-grab" aria-hidden="true"></div><h2>Strumenti</h2><div class="tm-shg">' +
-      [['duel-simulator.html', '♠', 'Duel Simulator', 'Duelli 1 contro 1'], ['gestisci-torneo.html', '♜', 'Gestisci torneo', 'Swiss, tavoli, classifica'], ['match-pro.html', '⏱', 'Match Pro', 'Life Points e timer'], ['deck-analyzer.html', '▤', 'Deck Analyzer', 'Probabilità e mani']].map(function (n) {
-        return '<a href="' + n[0] + '"' + (n[0] === cur ? ' aria-current="page"' : '') + '><i aria-hidden="true">' + n[1] + '</i><b>' + n[2] + '</b><small>' + n[3] + '</small></a>';
-      }).join('') + '</div><button type="button" class="tm-shi" id="tmI2"><i aria-hidden="true">⤓</i>Installa l\'app sul telefono</button><button type="button" class="tm-shx" id="tmShX">Chiudi</button></div>';
     var s = document.createElement('div');
     s.className = 'tm-s';
-    document.body.append(col, bar, tb, sh, s);
+    document.body.append(col, bar, tb, s);
     document.documentElement.classList.add('tm-has-tb');
-    var x = document.getElementById('tmX'), tt = document.getElementById('tmTools');
+    var x = document.getElementById('tmX');
     function set(v) { col.classList.toggle('open', v); s.classList.toggle('on', v); if (v) x.focus(); }
-    function sheet(v) {
-      if (v) { sh.hidden = false; requestAnimationFrame(function () { sh.classList.add('open'); }); s.classList.add('on'); tt.setAttribute('aria-expanded', 'true'); var f = sh.querySelector('a'); if (f) f.focus(); }
-      else { sh.classList.remove('open'); s.classList.remove('on'); tt.setAttribute('aria-expanded', 'false'); setTimeout(function () { if (!sh.classList.contains('open')) sh.hidden = true; }, 220); }
-    }
-    tt.onclick = function () { sheet(sh.hidden || !sh.classList.contains('open')); };
-    document.getElementById('tmShX').onclick = function () { sheet(false); tt.focus(); };
-    document.getElementById('tmI2').onclick = function () { sheet(false); install(); };
-    var i2 = document.getElementById('tmI2'); if (standalone()) i2.hidden = true;
+    document.getElementById('tmI2').onclick = install;
     addEventListener('hashchange', function () {
       var as = col.querySelectorAll('.tm-n a');
       NAV.forEach(function (n, i) { if (isCur(n)) as[i].setAttribute('aria-current', 'page'); else as[i].removeAttribute('aria-current'); });
@@ -117,8 +95,8 @@
     document.getElementById('tmI').onclick = function () { set(false); install(); };
     refreshInstall();
     x.onclick = function () { set(false); };
-    s.onclick = function () { set(false); sheet(false); };
-    document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if (col.classList.contains('open')) set(false); if (!sh.hidden) { sheet(false); tt.focus(); } });
+    s.onclick = function () { set(false); };
+    document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if (col.classList.contains('open')) set(false); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
   if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });

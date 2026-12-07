@@ -1,10 +1,10 @@
 # VERTEX Duel League (by Il Tempio Dei Duelli)
-App (PWA) della community Yu-Gi-Oh! di Bologna: Ladder a ranghi (sfide, abbinamento automatico, inviti su WhatsApp) e scommesse in BC sulle sfide, più gli strumenti per il tavolo e le FAQ.
+App (PWA) della community Yu-Gi-Oh! di Bologna: Ladder a ranghi (sfide, abbinamento automatico, inviti su WhatsApp) e scommesse in BC sulle sfide, più le FAQ.
 Sito statico su GitHub Pages (tutti i file nella cartella principale); dati e regole su Supabase.
-L'app è `index.html`: un file solo (stile e codice dentro), con quattro schede: Classifica, Sfide, Scommesse, Profilo. Usa le funzioni del database già esistenti (`ladder_*`, `bet_*`).
+L'app è `index.html` (codice dentro, grafica in `vertex.css`, condivisa con `admin.html`), con quattro schede: Classifica, Sfide, Scommesse, Profilo. Usa le funzioni del database già esistenti (`ladder_*`, `bet_*`).
 Ranghi (`black-market-ladder-ranghi.sql`): 6 ranghi per formato (Recluta → Leggenda) in `ladder_ranks`, storico in `ladder_rank_log`; ogni 3 vittorie si sblocca la sfida di promozione (`ladder_promo_challenge`) contro uno dello stesso rango; a zero punti 3 sconfitte di fila fanno scendere. `ladder_find` abbina l'avversario più simile (rango, Elo nascosto, attività). I ranghi si applicano con trigger alla chiusura del match e si annullano se un admin annulla il match; l'Elo resta calcolato ma non si mostra più. Valori in Impostazioni: `ladder_rank_wins`, `ladder_rank_demote`, `ladder_rank_gap`.
-Strumenti: `duel-simulator.html`, `gestisci-torneo.html`, `match-pro.html`, `deck-analyzer.html`, più `faq.html`; usano la navigazione comune di `tempio.js` + `tempio.css`. Cache offline in `sw.js`.
-`black-market.html` resta come pannello completo per gli amministratori (impostazioni, utenti, correzioni). `eroi.html`, `sentiero.html` e il resto del vecchio Black Market non sono più collegati all'app: i loro dati restano nel database.
+`faq.html` usa la navigazione comune di `tempio.js` + `tempio.css`. Gli strumenti per il tavolo (Duel Simulator, Gestisci torneo, Match Pro, Deck Analyzer) sono stati tolti. Cache offline in `sw.js`.
+`admin.html` è il pannello amministratore (sfide contestate e correzioni, utenti, regole di Ladder/ranghi/scommesse/inviti, registro): mostra solo le impostazioni ancora in uso. `black-market.html` ora rimanda all'app (o al pannello con `#/admin`). `eroi.html`, `sentiero.html` e il resto del vecchio Black Market non sono più collegati all'app: i loro dati restano nel database.
 Database: i file `*.sql` si eseguono nell'SQL Editor di Supabase, nell'ordine indicato nell'intestazione di ognuno; si possono rieseguire.
 Ogni migrazione ha `-test.sql` (solo su un progetto di prova vuoto, finisce con rollback) e `-down.sql` (annullamento).
 Tutti i BC passano dal registro contabile; interruttori e valori del gioco in Black Market › Admin › Impostazioni.
