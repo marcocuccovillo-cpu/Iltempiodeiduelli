@@ -143,7 +143,7 @@ async function load() {
 async function render() {
   const [open, closed, rec, au, ov] = await Promise.all([
     q(sb.from('ladder_matches').select('*').in('status', ['pending', 'accepted', 'reported', 'disputed']).order('created_at')),
-    q(sb.from('ladder_matches').select('*').eq('status', 'closed').order('closed_at', { ascending: false }).limit(15)),
+    q(sb.from('ladder_matches').select('*').eq('status', 'closed').gte('closed_at', new Date((S.ladder_season_start || 0) * 1000).toISOString()).order('closed_at', { ascending: false }).limit(15)),
     q(sb.from('wallet_reconciliation_v').select('ok')).catch(() => null),
     q(sb.from('audit_logs').select('*').order('id', { ascending: false }).limit(40)).catch(() => []),
     rpc('admin_user_overview', {}).catch(() => null)]);
@@ -188,6 +188,7 @@ function paneSet() {
   return GROUPS.map(([ic, t, d, items]) => `<div class="card grp"><h3>${ic} ${t}</h3><p>${d}</p>${items.filter(([k]) => k in S).map(([k, l, h, sw]) => `<div class="set"><b>${l}</b><small>${h}</small><div class="ctl">${sw
       ? `<button class="sw" role="switch" aria-checked="${S[k] === 1}" aria-label="${esc(l)}" data-a="toggle" data-k="${k}"></button>`
       : `<input class="in" type="number" inputmode="numeric" min="0" step="1" id="s-${k}" value="${S[k]}" aria-label="${esc(l)}"><button class="btn sm" data-a="save" data-k="${k}">Salva</button>`}</div></div>`).join('')}</div>`).join('')
+    + `<div class="card grp season"><h3>🌀 Stagione</h3><p>${S.ladder_season_start ? `Stagione in corso dal <b>${when(S.ladder_season_start * 1000)}</b>.` : 'Nessuna stagione aperta finora.'} Una nuova stagione azzera vittorie, pareggi, sconfitte ed Elo di tutti e riporta ogni duellante a Sentinella. Partite, BC e scommesse restano.</p><button class="btn bad" data-a="season">Apri una nuova stagione</button></div>`
     + `<div class="card grp"><h3>📡 Notifiche push</h3><p>Chiave pubblica VAPID per inviare notifiche sul telefono.</p><div class="row"><input class="in" id="vk" placeholder="Incolla la chiave pubblica" autocomplete="off"><button class="btn sm" data-a="vapid">Salva chiave</button></div></div>`;
 }
 
@@ -208,6 +209,8 @@ const A = {
   save: async b => { const k = b.dataset.k, v = document.getElementById('s-' + k).value.trim(); if (!/^\d+$/.test(v)) { toast('Serve un numero intero non negativo.', 1); return; } if (+v === S[k]) { toast('Valore invariato.'); return; }
     const why = await reason('Modifica impostazione', `${esc(SD[k] || k)}: da ${num(S[k])} a ${num(+v)}.`, 'Salva'); if (!why) return; await rpc('admin_set_setting', { p_key: k, p_value: +v, p_reason: why }); toast('Impostazione salvata.'); },
   toggle: async b => { const k = b.dataset.k, v = S[k] === 1 ? 0 : 1, why = await reason(v ? 'Attiva' : 'Disattiva', esc(SD[k] || k), v ? 'Attiva' : 'Disattiva', !v); if (!why) return; await rpc('admin_set_setting', { p_key: k, p_value: v, p_reason: why }); toast(v ? 'Attivato.' : 'Disattivato.'); },
+  season: async () => { const why = await reason('Apri una nuova stagione', 'Vittorie, pareggi, sconfitte ed Elo di <b>tutti</b> tornano a zero e ogni duellante riparte da Sentinella. Non si può annullare.', 'Azzera e apri', 1); if (!why) return;
+    const r = await rpc('admin_ladder_new_season', { p_reason: why }); toast(`Nuova stagione aperta: ${r.ranks} iscrizioni azzerate.`); },
   vapid: async () => { const k = document.getElementById('vk').value.trim(); if (!k) { toast('Incolla la chiave pubblica.', 1); return; } const why = await reason('Chiave per le notifiche push', '', 'Salva'); if (!why) return; await rpc('admin_set_push_key', { p_key: k, p_reason: why }); toast('Chiave salvata.'); },
   export: async () => { const d = await rpc('admin_export', {}), l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], { type: 'application/json' })); l.download = 'vertex-storico-' + new Date().toLocaleDateString('sv') + '.json'; l.click(); return 'keep'; }
 };
