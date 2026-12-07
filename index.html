@@ -58,7 +58,7 @@ const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
 const inviteCode = () => { try { return localStorage.getItem('bm.invito'); } catch (e) { return null; } };
 async function inviteWA() {
   const r = await rpc('my_invite'), url = new URL('index.html?invito=' + r.code, location.href).href;
-  const txt = `⚔️ Ti sfido su VERTEX Duel League, la Ladder del Tempio Dei Duelli! Iscriviti, parti da Recluta e scala i ranghi fino a Leggenda. Entra da qui: ${url}`;
+  const txt = `⚔️ Ti sfido su VERTEX Duel League, la Ladder del Tempio Dei Duelli! Iscriviti, parti da Sentinella e scala i ranghi fino a Vertex. Entra da qui: ${url}`;
   const wa = 'https://wa.me/?text=' + encodeURIComponent(txt);
   const w = window.open(wa, '_blank'); if (!w) location.href = wa;
 }
@@ -103,7 +103,7 @@ const needsMe = m => (m.status === 'pending' && m.opponent_id === me.id) || m.st
 function paintTodo() { const n = MY.filter(needsMe).length, b = document.getElementById('todoN'); b.hidden = !n; b.textContent = n > 9 ? '9+' : n; }
 const rk = (id, f) => RS.find(r => r.user_id === id && r.format === f);
 /* ranghi: nome, colori dello stemma */
-const RANKS = [['Recluta', '#ff9f5a', '#3a1806'], ['Duellante', '#b9c8e6', '#162034'], ['Veterano', '#ffd84a', '#3a2c04'], ['Campione', '#3dffa8', '#05311e'], ['Maestro', '#a98bff', '#1d1150'], ['Leggenda', '#ff4fd8', '#3d0a33']];
+const RANKS = [['Sentinella', '#ff9f5a', '#3a1806'], ['Paladino', '#b9c8e6', '#162034'], ['Templare', '#ffd84a', '#3a2c04'], ['Sovrano', '#3dffa8', '#05311e'], ['Titano', '#a98bff', '#1d1150'], ['Vertex', '#ff4fd8', '#3d0a33']];
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 const NEED = () => S.ladder_rank_wins || 3, DEM = () => S.ladder_rank_demote || 3;
 const rname = t => RANKS[t - 1][0];
@@ -145,7 +145,7 @@ async function vClassifica() {
 }
 function joinCard(f) {
   return `<div class="card join"><div class="ranks" aria-hidden="true">${[1, 2, 3, 4, 5, 6].map(t => emb(t, 30)).join('')}</div>
-    <b>Entra nella Ladder ${esc(f)}</b><p class="mute small">Si parte da <b>Recluta</b>. Ogni ${NEED()} vittorie sblocchi la sfida di promozione contro un duellante del tuo rango: vincila e sali, fino a <b>Leggenda</b>.</p>
+    <b>Entra nella Ladder ${esc(f)}</b><p class="mute small">Si parte da <b>Sentinella</b>. Ogni ${NEED()} vittorie sblocchi la sfida di promozione contro un duellante del tuo rango: vincila e sali, fino a <b>Vertex</b>.</p>
     <button class="btn gold full" data-a="join" data-f="${esc(f)}">Iscriviti alla Ladder ${esc(f)}</button></div>`;
 }
 function myRankCard(r) {
@@ -230,7 +230,7 @@ function newChallenge(pre, promo) {
     const pl = pn.querySelector('#pl'), qi = pn.querySelector('#q'), nb = pn.querySelector('#nb'), go = pn.querySelector('#go');
     const draw = () => { const mine = rk(me.id, f), t = qi.value.trim().toLowerCase();
       nb.innerHTML = mine ? '' : `<div class="card" style="margin-top:12px"><b>Non sei iscritto alla Ladder ${esc(f)}</b><p class="mute small" style="margin:4px 0 10px">Iscriviti per sfidare e farti sfidare.</p><button type="button" class="btn gold sm" id="jn">Iscriviti</button></div>`;
-      const jn = nb.querySelector('#jn'); if (jn) jn.onclick = () => busy(jn, async () => { await rpc('ladder_join', { p_format: f }); await loadLadder(); draw(); toast('Benvenuto nella Ladder ' + f + ': sei Recluta!'); });
+      const jn = nb.querySelector('#jn'); if (jn) jn.onclick = () => busy(jn, async () => { await rpc('ladder_join', { p_format: f }); await loadLadder(); draw(); toast('Benvenuto nella Ladder ' + f + ': sei Sentinella!'); });
       go.disabled = !mine;
       const l = RS.filter(r => r.format === f && r.user_id !== me.id && (!promo || (mine && r.tier === mine.tier)) && (!t || r.nickname.toLowerCase().includes(t))).sort((a, b) => a.nickname.localeCompare(b.nickname, 'it'));
       if (op && !l.some(r => r.user_id === op)) op = pre && l.some(r => r.user_id === pre) ? pre : null;
@@ -379,7 +379,7 @@ function disputesSheet() {
 }
 function howSheet() {
   sheet(`<h3>Come funziona</h3>
-    <h2 class="sec">🛡️ Ranghi</h2><p style="margin:0">Ti iscrivi alla Ladder di un formato (Advanced o Edison) e parti da <b>Recluta</b>. I ranghi: ${RANKS.map(r => r[0]).join(' › ')}. Ogni vittoria vale un punto; con <b>${NEED()} punti</b> sblocchi la <b>sfida di promozione</b> contro un duellante del tuo stesso rango: se vinci sali, se perdi torni a ${NEED() - 1} punti. Ogni sconfitta toglie un punto; a 0 punti, ${DEM()} sconfitte di fila ti fanno scendere di un rango. Tra ranghi lontani la partita non conta per il rango.</p>
+    <h2 class="sec">🛡️ Ranghi</h2><p style="margin:0">Ti iscrivi alla Ladder di un formato (Advanced o Edison) e parti da <b>Sentinella</b>. I ranghi: ${RANKS.map(r => r[0]).join(' › ')}. Ogni vittoria vale un punto; con <b>${NEED()} punti</b> sblocchi la <b>sfida di promozione</b> contro un duellante del tuo stesso rango: se vinci sali, se perdi torni a ${NEED() - 1} punti. Ogni sconfitta toglie un punto; a 0 punti, ${DEM()} sconfitte di fila ti fanno scendere di un rango. Tra ranghi lontani la partita non conta per il rango.</p>
     <h2 class="sec">⚔️ Sfide</h2><p style="margin:0">Scegli tu l’avversario oppure premi <b>Trova avversario</b>: il Tempio sceglie il duellante più simile a te e gli manda la sfida. Giocate <b>al meglio di 3</b>, uno inserisce il risultato e l’altro lo conferma; se non siete d’accordo decide un amministratore. Una sfida non accettata scade dopo ${S.ladder_expiry_days || 7} giorni.${S.ladder_reward_enabled ? ` Ogni vittoria vale anche <b>${S.ladder_reward_bc || 0} BC</b>.` : ''}</p>
     <h2 class="sec">🎲 Scommesse</h2><p style="margin:0">Punta i tuoi BC su chi vincerà una sfida degli altri, finché non c’è un risultato. La quota si fissa quando punti e dipende dai risultati dei due giocatori e da quanto hanno già puntato gli altri. Se indovini incassi puntata × quota; con un pareggio o una sfida annullata la puntata torna indietro.</p>
     <h2 class="sec">🪙 BC</h2><p style="margin:0">I Black Credits sono solo virtuali: non si comprano e non si convertono in denaro.</p>
@@ -501,7 +501,7 @@ document.addEventListener('click', e => {
     report: () => reportSheet(m),
     confirm: () => busy(a, async () => { await rpc('ladder_confirm', { p_id: m.id }); await route(); const l = LOG.get(m.id);
       toast(!l ? 'Risultato confermato.' : l.event === 'promo' ? '🏆 Sei salito a ' + rname(l.tier_after) + '!' : l.event === 'demote' ? 'Sei sceso a ' + rname(l.tier_after) + '.' : l.event === 'promo_fail' ? 'Promozione mancata: ti serve un’altra vittoria per riprovare.' : l.event === 'nocount' ? 'Risultato confermato: tra ranghi lontani conta solo per l’Elo.' : 'Risultato confermato: ' + rname(l.tier_after) + ' ' + l.points_after + '/' + NEED() + '.'); }),
-    join: () => busy(a, async () => { await rpc('ladder_join', { p_format: a.dataset.f }); toast('Benvenuto nella Ladder ' + a.dataset.f + ': sei Recluta!'); await route(); }),
+    join: () => busy(a, async () => { await rpc('ladder_join', { p_format: a.dataset.f }); toast('Benvenuto nella Ladder ' + a.dataset.f + ': sei Sentinella!'); await route(); }),
     find: () => findSheet(a.dataset.f, !!a.dataset.promo),
     promopick: () => newChallenge(null, a.dataset.f),
     invite: () => busy(a, inviteWA),

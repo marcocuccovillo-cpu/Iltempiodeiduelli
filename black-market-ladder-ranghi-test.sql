@@ -44,13 +44,13 @@ begin
   e := pg_temp.err_as('Anna', format('select public.ladder_challenge(%L, ''Advanced'', null, %L)', pg_temp.uid('Bruno'), gen_random_uuid()));
   assert e like '%Iscriviti prima%', format('R1: senza iscrizione niente sfide (%s)', e);
   perform pg_temp.as_('Anna'); r := public.ladder_join('Advanced');
-  assert r->>'rank_name' = 'Recluta' and (r->>'points')::int = 0, format('R1: si parte da Recluta (%s)', r);
+  assert (r->>'tier')::int = 1 and r->>'rank_name' = public.ladder_rank_name(1) and (r->>'points')::int = 0, format('R1: si parte dal rango I (%s)', r);
   e := pg_temp.err_as('Anna', format('select public.ladder_challenge(%L, ''Advanced'', null, %L)', pg_temp.uid('Bruno'), gen_random_uuid()));
   assert e like '%non è iscritto%', format('R1: avversario non iscritto (%s)', e);
   perform pg_temp.as_('Anna'); perform public.ladder_join('Advanced');              -- doppia iscrizione: nessun effetto
   foreach e in array array['Bruno','Carla','Dario','Elena'] loop perform pg_temp.as_(e); perform public.ladder_join('Advanced'); end loop;
   assert (select count(*) from public.ladder_ranks) = 5, 'R1: cinque iscritti';
-  insert into t_log (msg) values ('OK R1 — iscrizione: si parte da Recluta, si sfida solo tra iscritti');
+  insert into t_log (msg) values ('OK R1 — iscrizione: si parte dal rango I, si sfida solo tra iscritti');
 
   -- R2: punti, tetto e promozione
   perform pg_temp.play('Anna', 'Bruno', 'a'); perform pg_temp.play('Anna', 'Carla', 'a');
@@ -68,8 +68,8 @@ begin
   assert pg_temp.rk('Anna') = '1/2/0' and pg_temp.rk('Bruno') = '1/1/0', format('R2: promozione persa: si torna a 2 punti (%s, %s)', pg_temp.rk('Anna'), pg_temp.rk('Bruno'));
   perform pg_temp.play('Anna', 'Dario', 'a');
   v_id := pg_temp.promo('Anna', 'Dario', 'a');
-  assert pg_temp.rk('Anna') = '2/0/0', format('R2: promossa a Duellante (%s)', pg_temp.rk('Anna'));
-  assert (select rank_name from public.ladder_rank_standings_v where user_id = pg_temp.uid('Anna') and format = 'Advanced') = 'Duellante', 'R2: classifica';
+  assert pg_temp.rk('Anna') = '2/0/0', format('R2: promossa al rango II (%s)', pg_temp.rk('Anna'));
+  assert (select rank_name from public.ladder_rank_standings_v where user_id = pg_temp.uid('Anna') and format = 'Advanced') = public.ladder_rank_name(2), 'R2: classifica';
   assert exists (select 1 from public.notifications where user_id = pg_temp.uid('Anna') and kind = 'ladder_rank' and ref_id = v_id), 'R2: avviso di promozione';
   insert into t_log (msg) values ('OK R2 — 3 vittorie sbloccano la promozione contro lo stesso rango; persa si torna a 2 punti, vinta si sale');
 
@@ -83,10 +83,10 @@ begin
   assert pg_temp.rk('Elena') = '2/0/0', format('R3: terza sconfitta di fila: si scende (%s)', pg_temp.rk('Elena'));
   perform pg_temp.set_rk('Elena', 1, 0, 2); perform pg_temp.set_rk('Bruno', 1, 0, 0);
   perform pg_temp.play('Elena', 'Bruno', 'b');
-  assert pg_temp.rk('Elena') = '1/0/3', format('R3: da Recluta non si scende (%s)', pg_temp.rk('Elena'));
+  assert pg_temp.rk('Elena') = '1/0/3', format('R3: dal rango I non si scende (%s)', pg_temp.rk('Elena'));
   perform pg_temp.play('Elena', 'Bruno', 'a');
   assert pg_temp.rk('Elena') = '1/1/0', format('R3: una vittoria azzera la serie (%s)', pg_temp.rk('Elena'));
-  insert into t_log (msg) values ('OK R3 — le sconfitte tolgono punti; a 0 punti 3 sconfitte di fila fanno scendere; mai sotto Recluta');
+  insert into t_log (msg) values ('OK R3 — le sconfitte tolgono punti; a 0 punti 3 sconfitte di fila fanno scendere; mai sotto il rango I');
 
   -- R4: ranghi lontani, pareggi
   perform pg_temp.set_rk('Carla', 4, 1, 0); perform pg_temp.set_rk('Bruno', 1, 1, 0);
