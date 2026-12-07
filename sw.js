@@ -1,6 +1,6 @@
 /* Il Tempio Dei Duelli — service worker: guscio offline. Rete per prima (gli aggiornamenti arrivano subito), cache solo se si è offline. Tutti i file stanno nella stessa cartella. */
-const CACHE="tempio-v105";
-const CORE=["index.html","faq.html","gestisci-torneo.html","match-pro.html","deck-analyzer.html","duel-simulator.html","tempio.css?v=13","tempio.js?v=18","tempio-condividi.js?v=1","ladder-logo.svg?v=1","tempio-mark.png","icon-192.png?v=3","manifest.webmanifest"];
+const CACHE="tempio-v106";
+const CORE=["index.html","faq.html","gestisci-torneo.html","match-pro.html","deck-analyzer.html","duel-simulator.html","tempio.css?v=13","tempio.js?v=19","tempio-condividi.js?v=1","ladder-logo.svg?v=1","vertex-logo.svg?v=1","tempio-mark.png","icon-192.png?v=4","manifest.webmanifest"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET"||new URL(r.url).origin!==location.origin)return;
@@ -9,7 +9,7 @@ self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET"||new URL
 
 /* Notifiche push (migrazione 009): la Edge Function send-push invia un messaggio cifrato {title, body, url, tag}. */
 self.addEventListener("push",e=>{let d={};try{d=e.data?e.data.json():{}}catch(_){d={body:e.data?e.data.text():""}}
- e.waitUntil(self.registration.showNotification(d.title||"Ladder del Tempio",{body:d.body||"",icon:"icon-192.png?v=3",badge:"icon-192.png?v=3",tag:d.tag||undefined,data:{url:d.url||"index.html#/sfide"}}))});
+ e.waitUntil(self.registration.showNotification(d.title||"VERTEX Duel League",{body:d.body||"",icon:"icon-192.png?v=4",badge:"icon-192.png?v=4",tag:d.tag||undefined,data:{url:d.url||"index.html#/sfide"}}))});
 self.addEventListener("notificationclick",e=>{e.notification.close();
  const raw=(e.notification.data&&e.notification.data.url)||"index.html#/sfide";let u;try{u=new URL(raw,self.registration.scope)}catch(_){u=new URL("index.html#/sfide",self.registration.scope)}
  if(u.origin!==self.location.origin)u=new URL("index.html#/sfide",self.registration.scope);   // si aprono solo pagine del sito

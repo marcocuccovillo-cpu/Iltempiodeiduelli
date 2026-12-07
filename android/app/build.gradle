@@ -1,4 +1,4 @@
-// App Android "Ladder del Tempio": una Trusted Web Activity che apre il sito pubblicato su GitHub Pages dentro Chrome,
+// App Android "VERTEX Duel League" (Ladder del Tempio): una Trusted Web Activity che apre il sito pubblicato su GitHub Pages dentro Chrome,
 // a schermo intero. Le notifiche push del sito arrivano come notifiche dell'app. Si costruisce con il workflow
 // .github/workflows/apk.yml (non serve Android Studio).
 plugins { id 'com.android.application' }

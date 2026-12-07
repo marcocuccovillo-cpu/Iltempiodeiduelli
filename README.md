@@ -1,4 +1,4 @@
-# Ladder del Tempio (Il Tempio Dei Duelli)
+# VERTEX Duel League (by Il Tempio Dei Duelli)
 App (PWA) della community Yu-Gi-Oh! di Bologna: Ladder a ranghi (sfide, abbinamento automatico, inviti su WhatsApp) e scommesse in BC sulle sfide, più gli strumenti per il tavolo e le FAQ.
 Sito statico su GitHub Pages (tutti i file nella cartella principale); dati e regole su Supabase.
 L'app è `index.html`: un file solo (stile e codice dentro), con quattro schede: Classifica, Sfide, Scommesse, Profilo. Usa le funzioni del database già esistenti (`ladder_*`, `bet_*`).
@@ -10,7 +10,7 @@ Ogni migrazione ha `-test.sql` (solo su un progetto di prova vuoto, finisce con 
 Tutti i BC passano dal registro contabile; interruttori e valori del gioco in Black Market › Admin › Impostazioni.
 Le regole spiegate agli utenti stanno solo in `faq.html`: aggiornala quando cambia un gioco.
 Dopo ogni modifica alzare il numero `?v=` dei file cambiati e `CACHE` in `sw.js`, così i telefoni scaricano la versione nuova.
-Grafica: palette «Notte Arcana» (indaco #0c0a1d, viola #8b6bff, magenta #ff4fa3, oro #f5b942 per primo posto e BC); logo `ladder-logo.svg`, da cui sono generate le icone PNG e `og-tempio.jpg`.
+Grafica dell'app: stile «Neon Grid» (nero #04050c con griglia, ciano #3ef0ff, viola #8a6bff, magenta #ff3ea5; titoli Chakra Petch) con animazioni (griglia che scorre, scansione, glitch dei titoli, anelli). Logo `vertex-logo.svg`, da cui sono generate le icone PNG, `og-tempio.jpg` e le icone Android. Il grado del duellante è l'anello a 6 segmenti attorno alla foto, con il numero romano del rango. Le pagine strumenti e `tempio-mark.png` restano con il marchio del Tempio.
 
 ## App Android (APK)
 `android/` è una Trusted Web Activity: l'app «Ladder» apre `https://marcocuccovillo-cpu.github.io/Iltempiodeiduelli/index.html` dentro Chrome a schermo intero; le notifiche push del sito arrivano come notifiche dell'app e l'app si aggiorna da sola quando si pubblica il sito.
