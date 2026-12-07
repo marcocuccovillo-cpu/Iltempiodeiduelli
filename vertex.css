@@ -261,3 +261,14 @@ h2.sec.rkh{font-family:var(--disp);letter-spacing:.22em}h2.sec.rkh span{text-sha
 .spin{border-radius:50%;border-color:rgba(62,240,255,.15);border-top-color:var(--cy);box-shadow:0 0 14px -4px var(--cy)}
 @media(prefers-reduced-motion:reduce){body::after{display:none}*::before,*::after{animation:none!important}}
 .feat b svg{width:26px;height:26px;fill:none;stroke:var(--cy);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(62,240,255,.6))}
+/* stagione in corso */
+.season{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;margin:6px 0 14px;padding:12px 14px;border:1px solid rgba(255,62,165,.5);background:linear-gradient(100deg,rgba(255,62,165,.16),rgba(62,240,255,.08) 70%),rgba(6,10,22,.85);clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));box-shadow:inset 0 0 26px -14px #ff3ea5}
+.season::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.12) 50%,transparent 70%);transform:translateX(-100%);animation:seaswp 5s ease-in-out infinite;pointer-events:none}
+@keyframes seaswp{60%,100%{transform:translateX(100%)}}
+.season .sn{flex:1;min-width:0}.season .sn small{display:block;font:600 .66rem var(--disp);letter-spacing:.24em;text-transform:uppercase;color:#ff8fd0}
+.season .sn b{display:block;font:700 1.35rem/1.15 var(--disp);letter-spacing:.04em;background:linear-gradient(90deg,#fff,#9ff8ff 60%,#ff8fd0);-webkit-background-clip:text;background-clip:text;color:transparent;overflow-wrap:anywhere}
+.season .sd{flex:none;text-align:right;font:500 .66rem/1.3 var(--disp);letter-spacing:.12em;text-transform:uppercase;color:var(--mu)}.season .sd b{font-size:.82rem;color:var(--tx);letter-spacing:.04em}
+.live{flex:none;width:10px;height:10px;border-radius:50%;background:#ff3ea5;box-shadow:0 0 0 0 rgba(255,62,165,.7);animation:live 1.8s ease-out infinite}
+@keyframes live{70%{box-shadow:0 0 0 9px rgba(255,62,165,0)}100%{box-shadow:0 0 0 0 rgba(255,62,165,0)}}
+.seachip{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 10px;width:max-content;max-width:100%;padding:5px 12px;border:1px solid rgba(255,62,165,.5);border-radius:3px;font:600 .74rem var(--disp);letter-spacing:.1em;text-transform:uppercase;color:#ff8fd0;background:rgba(255,62,165,.08)}
+.seachip .live{width:8px;height:8px}

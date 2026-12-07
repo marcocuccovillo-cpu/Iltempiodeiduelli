@@ -1,6 +1,6 @@
 /* Il Tempio Dei Duelli — service worker: guscio offline. Rete per prima (gli aggiornamenti arrivano subito), cache solo se si è offline. Tutti i file stanno nella stessa cartella. */
-const CACHE="tempio-v110";
-const CORE=["index.html","faq.html","admin.html","vertex.css?v=1","tempio.css?v=13","tempio.js?v=21","tempio-condividi.js?v=1","vertex-logo.svg?v=1","icon-192.png?v=4","manifest.webmanifest"];
+const CACHE="tempio-v111";
+const CORE=["index.html","faq.html","admin.html","vertex.css?v=2","tempio.css?v=13","tempio.js?v=21","tempio-condividi.js?v=1","vertex-logo.svg?v=1","icon-192.png?v=4","manifest.webmanifest"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))));self.clients.claim()});
 self.addEventListener("fetch",e=>{const r=e.request;if(r.method!=="GET"||new URL(r.url).origin!==location.origin)return;
