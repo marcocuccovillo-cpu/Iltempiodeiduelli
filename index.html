@@ -689,7 +689,7 @@ function authView(mode) {
     ${mode === 'up' ? `<p class="mute small" style="margin:12px 0 0">Ricevi ${num(S.initial_bonus || 1000)} BC di benvenuto. I BC sono solo virtuali.</p>` : ''}</div>
     <div class="lst menu" style="margin-top:18px">${TOOLS.map(([h, i, t, d]) => `<a href="${h}"><i>${i}</i><span><b>${t}</b><small>${d} · senza account</small></span><em>›</em></a>`).join('')}</div></div>`;
   $app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => authView(b.dataset.mode));
-  const code = inviteCode(); if (code) sb.rpc('invite_info', { p_code: code }).then(({ data }) => { const el = document.getElementById('invb'); if (data && el) el.innerHTML = `<div class="card invb">📲 <b>${esc(data.nickname)}</b> ti ha invitato nella Ladder del Tempio: registrati e ricevi ${num((data.welcome || 0) + (data.bonus || 0))} BC.</div>`; }, () => { });
+  const code = inviteCode(); if (code) sb.rpc('invite_info', { p_code: code }).then(({ data }) => { const el = document.getElementById('invb'); if (data && el) el.innerHTML = `<div class="card invb">📲 <b>${esc(data.nickname)}</b> ti ha invitato nella Ladder del Tempio: registrati e al tuo primo match ricevi <b>${num(data.bonus || 0)} BC</b> di bonus invito.</div>`; }, () => { });
   document.getElementById('af').onsubmit = async e => {
     e.preventDefault(); const btn = e.target.querySelector('button');
     busy(btn, async () => {
