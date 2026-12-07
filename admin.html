@@ -63,7 +63,7 @@ async function rpc(n, a) { const { data, error } = await sb.rpc(n, a); if (error
 const nick = id => (P.get(id) || {}).nickname || 'Duellante';
 const ROLE = { user: 'Duellante', organizer: 'Organizzatore', moderator: 'Moderatore', admin: 'Amministratore' };
 /* gradi, come nell'app */
-const RANKS = [['Recluta', '#ff9f5a'], ['Duellante', '#b9c8e6'], ['Veterano', '#ffd84a'], ['Campione', '#3dffa8'], ['Maestro', '#a98bff'], ['Leggenda', '#ff4fd8']], ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const RANKS = [['Sentinella', '#ff9f5a'], ['Paladino', '#b9c8e6'], ['Templare', '#ffd84a'], ['Sovrano', '#3dffa8'], ['Titano', '#a98bff'], ['Vertex', '#ff4fd8']], ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 const RING = Array.from({ length: 6 }, (_, i) => { const a0 = (-90 + i * 60 + 4) * Math.PI / 180, a1 = (-90 + (i + 1) * 60 - 4) * Math.PI / 180, p = a => `${(50 + 46 * Math.cos(a)).toFixed(2)} ${(50 + 46 * Math.sin(a)).toFixed(2)}`; return `M${p(a0)}A46 46 0 0 1 ${p(a1)}`; });
 const HUES = [262, 330, 200, 160, 28, 12, 290, 220];
 const av = (id, f) => { const p = P.get(id) || {}, n = p.nickname || '?', h = HUES[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length];

@@ -10,7 +10,7 @@
   /* il Sentiero vive nel Black Market: lì si accende la voce Black Market */
   var ALIAS = {};
   var TAB = [['Ladder', 'index.html', '⌂'], ['Installa', '#installa', '⤓'], ['FAQ', 'faq.html', '?']];
-  var TITLE = { 'index.html': 'VERTEX Duel League', 'admin.html': 'Pannello amministratore', 'black-market.html': 'Black Market', 'sentiero.html': 'Il Sentiero', 'eroi.html': 'La guerra degli Eroi', 'faq.html': 'Domande frequenti' };
+  var TITLE = { 'index.html': 'VERTEX Duel League', 'admin.html': 'Pannello amministratore', 'faq.html': 'Domande frequenti' };
   /* ---- link d'invito: index.html?invito=CODICE → si ricorda il codice (lo usa il Black Market alla registrazione) e si pulisce l'indirizzo ---- */
   try {
     var inv = /[?&]invito=([A-Za-z0-9]{6})(?:&|$)/.exec(location.search);
