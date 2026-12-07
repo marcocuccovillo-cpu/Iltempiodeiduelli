@@ -89,6 +89,8 @@ async function loadCore() {
   wallet = (w[0] || {}).balance || 0; S = Object.fromEntries(st.map(s => [s.key, s.value_int]));
   return true;
 }
+/* inizio della stagione in corso: si mostrano solo le partite chiuse da quel momento */
+const SEASON = () => new Date((S.ladder_season_start || 0) * 1000).toISOString();
 async function loadLadder() {
   sb.rpc('ladder_expire').then(() => { }, () => { });
   const [rs, my, lg] = await Promise.all([
@@ -132,7 +134,7 @@ async function vClassifica() {
   const rows = RS.filter(r => r.format === fmt).sort((a, b) => a.position - b.position);
   const mine = rk(me.id, fmt);
   const groups = [6, 5, 4, 3, 2, 1].map(t => [t, rows.filter(r => r.tier === t)]).filter(g => g[1].length);
-  const recent = await q(sb.from('ladder_matches').select('id,challenger_id,opponent_id,format,reported_result,reported_score,promo,closed_at').eq('status', 'closed').eq('format', fmt).order('closed_at', { ascending: false }).limit(8));
+  const recent = await q(sb.from('ladder_matches').select('id,challenger_id,opponent_id,format,reported_result,reported_score,promo,closed_at').eq('status', 'closed').eq('format', fmt).gte('closed_at', SEASON()).order('closed_at', { ascending: false }).limit(8));
   $app.innerHTML = top('Vertex', 'Duel League') + `
     <h1 class="pg">Classifica <em>a ranghi</em></h1>
     <div class="seg" role="group" aria-label="Formato">${FORMATS.map(f => `<button data-fmt="${f}" aria-pressed="${f === fmt}">${f}</button>`).join('')}</div>
@@ -171,7 +173,7 @@ function resRow(m) {
 /* scheda di un giocatore */
 async function playerSheet(id) {
   const p = P.get(id); if (!p) return;
-  const hist = await q(sb.from('ladder_matches').select('*').or(`challenger_id.eq.${id},opponent_id.eq.${id}`).eq('status', 'closed').order('closed_at', { ascending: false }).limit(10));
+  const hist = await q(sb.from('ladder_matches').select('*').or(`challenger_id.eq.${id},opponent_id.eq.${id}`).eq('status', 'closed').gte('closed_at', SEASON()).order('closed_at', { ascending: false }).limit(10));
   const open = MY.find(m => isOpen(m) && (m.challenger_id === id || m.opponent_id === id));
   sheet(`<div style="display:flex;align-items:center;gap:14px">${av(id, 'lg')}<div><h3>${esc(p.nickname)}</h3>${p.role !== 'user' ? `<span class="chip vio">${{ organizer: 'Organizzatore', moderator: 'Moderatore', admin: 'Amministratore' }[p.role] || ''}</span>` : ''}</div></div>
     <div class="stats">${FORMATS.map(f => { const s = rk(id, f); return `<div class="stat rks"><small>${f}</small>${s ? `<b>${emb(s.tier, 26)}${rname(s.tier)}</b>${s.tier < 6 ? pips(s.points) : ''}<em>${s.position}º · ${s.wins}V ${s.draws}P ${s.losses}S</em>` : '<b>—</b><em>non iscritto</em>'}</div>`; }).join('')}</div>
@@ -188,7 +190,7 @@ function myRes(m, who) {
 /* ---------- SFIDE ---------- */
 async function vSfide() {
   await loadLadder();
-  const todo = MY.filter(needsMe), wait = MY.filter(m => isOpen(m) && !needsMe(m)), past = MY.filter(m => m.status === 'closed').slice(0, 15);
+  const todo = MY.filter(needsMe), wait = MY.filter(m => isOpen(m) && !needsMe(m)), past = MY.filter(m => m.status === 'closed' && m.closed_at >= SEASON()).slice(0, 15);
   $app.innerHTML = top('Sfide', 'Vertex Duel League') + `
     <h1 class="pg">Le tue <em>sfide</em></h1><p class="lead">Giocate al meglio di 3, poi inserite il risultato: il rango si aggiorna quando l’avversario conferma.</p>
     ${FORMATS.map(f => rk(me.id, f)).filter(promoReady).map(promoCard).join('')}
