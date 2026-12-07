@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="it"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pannello amministratore · VERTEX Duel League</title>
+<meta name="theme-color" content="#04050c"><meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=4" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vertex.css?v=1">
+<style>
+/* solo pannello amministratore: il resto della grafica è in vertex.css */
+.wrap.adm{max-width:760px;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.top .back{display:grid;place-items:center;width:40px;height:40px;border-radius:6px;border:1px solid var(--line2);background:rgba(8,16,31,.8);text-decoration:none;font-size:1.2rem;color:var(--cy)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:10px;margin-top:16px}
+.kpi .stat b{font:700 1.9rem/1.1 var(--disp);color:var(--cy);text-shadow:0 0 14px rgba(62,240,255,.4)}.kpi .stat.ko b{color:var(--bad);text-shadow:0 0 14px rgba(255,79,123,.5)}
+.kpi .stat em{display:block;margin-top:2px}
+.seg.tabs4{margin-top:18px;position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:20;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.seg.tabs4 button{font-size:.78rem;padding:0 4px}
+.arow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}.arow:first-child{border-top:0}
+.arow .g{flex:1;min-width:0}.arow .g b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.arow .g small{display:block;color:var(--mu);font-size:.78rem;overflow-wrap:anywhere}
+.arow .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mcard .mt{margin-bottom:8px}.mcard .why{margin:8px 0 0;padding:8px 10px;border-left:2px solid var(--mag);background:rgba(255,62,165,.06);font-size:.88rem;border-radius:3px}
+.mcard .ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.mcard select{flex:1 1 200px}
+select.in{width:100%;min-height:42px;padding:8px 10px;border-radius:5px;border:1px solid var(--line2);background:rgba(4,8,18,.9);color:var(--tx);font:inherit;font-size:16px}
+.ugrid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:center}
+.urow{padding:14px;border-top:1px solid var(--line)}.urow:first-child{border-top:0}
+.urow .ctl{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.urow .ctl select{flex:1 1 150px;min-height:38px}
+.urow.susp{background:repeating-linear-gradient(135deg,rgba(255,79,123,.06) 0 10px,transparent 10px 20px)}
+.ranks{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.grp{margin-top:14px}.grp h3{display:flex;align-items:center;gap:8px;margin:0 0 2px;font:700 1.02rem var(--disp);letter-spacing:.04em}.grp>p{margin:0 0 10px;color:var(--mu);font-size:.84rem}
+.set{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.set:first-of-type{border-top:0}.set b{font-size:.92rem}.set small{grid-column:1;color:var(--mu);font-size:.76rem}
+.set .ctl{grid-row:1/span 2;grid-column:2;display:flex;gap:6px;align-items:center}
+.set input{width:6.5em;min-height:40px;padding:6px 10px;text-align:right;font:600 16px var(--disp)}
+.set .ctl .btn{min-height:40px}
+.sw{position:relative;width:54px;height:30px;border-radius:4px;border:1px solid var(--line2);background:rgba(4,8,18,.9);cursor:pointer;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:2px;background:var(--mu);transition:transform .2s,background .2s}
+.sw[aria-checked=true]{border-color:var(--cy);box-shadow:0 0 14px -4px var(--cy)}.sw[aria-checked=true]::after{transform:translateX(24px);background:var(--cy);box-shadow:0 0 10px var(--cy)}
+.search{margin-top:14px}
+.audit .arow .g b{font-family:var(--disp);letter-spacing:.03em;white-space:normal}
+.ok{color:var(--good)}.ko{color:var(--bad)}
+textarea.in{min-height:90px;resize:vertical}
+.gate{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px}
+@media(max-width:359px){.set{grid-template-columns:minmax(0,1fr)}.set .ctl{grid-row:auto;grid-column:1;justify-content:flex-end}}
+</style>
+</head><body>
+<div class="wrap adm" id="app"><div class="boot"><div class="core"><i></i><i></i><img class="logo" src="vertex-logo.svg?v=1" alt=""></div><b>VERTEX</b><small>Area amministratore</small><span class="bar2"><i></i></span></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(() => {
+'use strict';
+const SUPABASE_URL = 'https://ceujhsmdvbcoszehbhxp.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNldWpoc21kdmJjb3N6ZWhiaHhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI0MDk4OTMsImV4cCI6MjEwNzk4NTg5M30.b9qzjnHZQJTbZCVY-3xPrQPQd_HdqKqKJALZFlrNUj4';
+const $app = document.getElementById('app'), $toast = document.getElementById('toast');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = n => Number(n || 0).toLocaleString('it-IT');
+const when = d => d ? new Date(d).toLocaleString('it-IT', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+let sb, me, P = new Map(), S = {}, SD = {}, RS = [], tab = (() => { try { return sessionStorage.getItem('adm.tab') || 'sfide'; } catch (e) { return 'sfide'; } })(), tt, filter = '';
+const toast = (m, bad) => { $toast.textContent = m; $toast.className = 'toast' + (bad ? ' bad' : ''); $toast.hidden = false; clearTimeout(tt); tt = setTimeout(() => $toast.hidden = true, 4200); };
+async function q(b) { const { data, error } = await b; if (error) throw new Error(error.message); return data; }
+async function rpc(n, a) { const { data, error } = await sb.rpc(n, a); if (error) throw new Error(error.message); return data; }
+const nick = id => (P.get(id) || {}).nickname || 'Duellante';
+const ROLE = { user: 'Duellante', organizer: 'Organizzatore', moderator: 'Moderatore', admin: 'Amministratore' };
+/* gradi, come nell'app */
+const RANKS = [['Recluta', '#ff9f5a'], ['Duellante', '#b9c8e6'], ['Veterano', '#ffd84a'], ['Campione', '#3dffa8'], ['Maestro', '#a98bff'], ['Leggenda', '#ff4fd8']], ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const RING = Array.from({ length: 6 }, (_, i) => { const a0 = (-90 + i * 60 + 4) * Math.PI / 180, a1 = (-90 + (i + 1) * 60 - 4) * Math.PI / 180, p = a => `${(50 + 46 * Math.cos(a)).toFixed(2)} ${(50 + 46 * Math.sin(a)).toFixed(2)}`; return `M${p(a0)}A46 46 0 0 1 ${p(a1)}`; });
+const HUES = [262, 330, 200, 160, 28, 12, 290, 220];
+const av = (id, f) => { const p = P.get(id) || {}, n = p.nickname || '?', h = HUES[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length];
+  const core = `<span class="av" style="background:linear-gradient(135deg,hsl(${h} 70% 55%),hsl(${(h + 40) % 360} 65% 38%))">${p.avatar_img ? `<img src="${esc(p.avatar_img)}" alt="" loading="lazy">` : esc((p.avatar && p.avatar.length <= 2 ? p.avatar : n[0]).toUpperCase())}</span>`;
+  const r = (f && RS.find(x => x.user_id === id && x.format === f)) || RS.filter(x => x.user_id === id).sort((a, b) => b.tier - a.tier)[0];
+  if (!r) return `<span class="avr none" aria-hidden="true">${core}</span>`;
+  return `<span class="avr t${r.tier}" style="--rc:${RANKS[r.tier - 1][1]}" aria-hidden="true"><svg class="ring" viewBox="0 0 100 100">${RING.map((d, i) => `<path d="${d}" class="${i < r.tier ? 'on' : ''}"/>`).join('')}</svg>${core}<i class="avt">${ROMAN[r.tier - 1]}</i></span>`; };
+const top = () => `<header class="top"><a class="back" href="index.html#/profilo" aria-label="Torna all'app">‹</a><img src="vertex-logo.svg?v=1" alt=""><div class="ttl">Admin<small>Vertex Duel League</small></div></header>`;
+
+/* foglio con motivazione obbligatoria: ogni intervento finisce nel registro di audit */
+function reason(title, body, cta, bad) {
+  return new Promise(res => {
+    const d = document.createElement('div'); d.className = 'sh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+    d.innerHTML = `<div class="pn"><div class="grab" aria-hidden="true"></div><h3>${title}</h3>${body ? `<p class="mute small" style="margin:4px 0 0">${body}</p>` : ''}
+      <form><label class="f" for="rsn">Motivazione (resta nel registro)</label><textarea class="in" id="rsn" required minlength="5" maxlength="300"></textarea>
+      <div class="row" style="margin-top:14px"><button class="btn ${bad ? 'bad' : 'gold'}" type="submit">${cta || 'Conferma'}</button><button class="btn" type="button" data-x>Annulla</button></div></form></div>`;
+    document.body.appendChild(d); requestAnimationFrame(() => d.classList.add('on'));
+    const ta = d.querySelector('textarea'); setTimeout(() => ta.focus(), 250);
+    const close = v => { d.classList.remove('on'); setTimeout(() => d.remove(), 220); document.removeEventListener('keydown', k); res(v); };
+    const k = e => { if (e.key === 'Escape') close(null); };
+    document.addEventListener('keydown', k);
+    d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) close(null); });
+    d.querySelector('form').onsubmit = e => { e.preventDefault(); const v = ta.value.trim(); if (v.length < 5) { toast('Scrivi almeno 5 caratteri.', 1); return; } close(v); };
+  });
+}
+const busy = async (btn, fn) => { if (btn) btn.disabled = true; try { await fn(); } catch (e) { toast(e.message, 1); } finally { if (btn && btn.isConnected) btn.disabled = false; } };
+
+/* impostazioni che contano ancora: tutto il resto (eroi, taglie, shop, fazioni, simulatore…) non si mostra più */
+const GROUPS = [
+  ['🛡️', 'Ranghi', 'Come si sale e si scende nella Ladder a ranghi.', [
+    ['ladder_rank_wins', 'Vittorie per la promozione', 'vittorie nel rango per sbloccare la sfida di promozione'],
+    ['ladder_rank_demote', 'Sconfitte per retrocedere', 'sconfitte di fila a 0 punti per scendere di rango'],
+    ['ladder_rank_gap', 'Distanza massima di rango', 'oltre questa differenza la partita non conta per il rango']]],
+  ['⚔️', 'Sfide', 'Regole delle sfide Ladder. L’Elo è nascosto: serve solo per gli abbinamenti.', [
+    ['ladder_expiry_days', 'Scadenza sfida non accettata', 'giorni'],
+    ['ladder_stale_days', 'Scadenza sfida senza risultato', 'giorni dopo l’accettazione'],
+    ['ladder_max_open', 'Sfide aperte per duellante', 'massimo lanciate e non concluse'],
+    ['ladder_max_pair_per_day', 'Match al giorno con lo stesso avversario', 'nelle 24 ore'],
+    ['ladder_k', 'Fattore K dell’Elo', 'quanto si muove l’Elo nascosto a ogni match'],
+    ['ladder_start_elo', 'Elo iniziale', 'per chi gioca il primo match'],
+    ['ladder_wpa_matches', 'Match ufficiali WPA', 'le vittorie confermate diventano match ufficiali', 1]]],
+  ['🏆', 'Premi Ladder', 'BC generati dalle vittorie confermate.', [
+    ['ladder_reward_enabled', 'Premio per vittoria', 'ogni vittoria confermata genera BC', 1],
+    ['ladder_reward_bc', 'BC per vittoria', 'BC'],
+    ['ladder_reward_max_day', 'Vittorie premiate al giorno', 'per duellante, nelle 24 ore'],
+    ['ladder_reward_pair_day', 'Vittorie premiate con lo stesso avversario', 'nelle 24 ore']]],
+  ['🎲', 'Scommesse', 'Puntate in BC sulle sfide degli altri.', [
+    ['bet_enabled', 'Scommesse attive', 'quelle già fatte vengono liquidate comunque', 1],
+    ['bet_min_stake', 'Puntata minima', 'BC'], ['bet_max_stake', 'Puntata massima', 'BC'],
+    ['bet_max_open', 'Scommesse aperte per utente', 'non ancora liquidate'],
+    ['bet_close_minutes', 'Chiusura puntate', 'minuti dall’accettazione (0 = fino al risultato)'],
+    ['bet_margin_pct', 'Margine sulle quote', '%: più alto, quote più basse'],
+    ['bet_w_winrate', 'Peso del win rate', '% nel calcolo della quota'],
+    ['bet_w_pool', 'Peso delle puntate già fatte', '% nel calcolo della quota'],
+    ['bet_pool_smooth', 'Smorzamento delle puntate', 'BC: più alto, le prime puntate spostano meno la quota'],
+    ['bet_min_games', 'Partite per il win rate pieno', 'di entrambi i duellanti nel formato']]],
+  ['📲', 'Inviti e benvenuto', 'BC per chi arriva e per chi porta amici.', [
+    ['invite_enabled', 'Inviti attivi', 'link d’invito su WhatsApp e premi', 1],
+    ['invite_bonus_bc', 'Bonus all’invitato', 'BC al suo primo match'],
+    ['invite_reward_bc', 'Premio a chi invita', 'BC quando l’amico gioca il primo match'],
+    ['invite_max_rewards', 'Inviti premiati per duellante', 'massimo'],
+    ['invite_redeem_days', 'Giorni per usare un codice', 'dall’iscrizione'],
+    ['initial_bonus', 'Bonus di benvenuto', 'BC alla registrazione']]],
+  ['🔔', 'Notifiche', 'Avvisi nell’app e sul telefono.', [
+    ['notifications_enabled', 'Notifiche attive', 'per tutti', 1]]]];
+
+const OUT = [['challenger', '2-1'], ['challenger', '2-0'], ['opponent', '1-2'], ['opponent', '0-2'], ['draw', '1-1']];
+const outOpts = m => OUT.map(([r, s]) => `<option value="${r}|${s}">${r === 'draw' ? 'Pareggio 1-1' : `Vince ${esc(nick(r === 'challenger' ? m.challenger_id : m.opponent_id))} ${r === 'challenger' ? s : s.split('-').reverse().join('-')}`}</option>`).join('');
+const resTxt = m => m.reported_result === 'draw' ? 'Pareggio' : `Vince ${nick(m.reported_result === 'challenger' ? m.challenger_id : m.opponent_id)} ${m.reported_result === 'challenger' ? m.reported_score : String(m.reported_score || '').split('-').reverse().join('-')}`;
+const STATUS = { pending: 'In attesa', accepted: 'Accettata', reported: 'Risultato da confermare', disputed: 'Contestata', closed: 'Chiusa', voided: 'Annullata' };
+
+async function load() {
+  const [ps, st, rs] = await Promise.all([q(sb.from('profiles').select('id,nickname,avatar,avatar_img,role,suspended')), q(sb.from('system_settings').select('key,value_int,description')), q(sb.from('ladder_rank_standings_v').select('user_id,format,tier'))]);
+  P = new Map(ps.map(p => [p.id, p])); S = Object.fromEntries(st.map(s => [s.key, s.value_int])); SD = Object.fromEntries(st.map(s => [s.key, s.description])); RS = rs;
+}
+
+async function render() {
+  const [open, closed, rec, au, ov] = await Promise.all([
+    q(sb.from('ladder_matches').select('*').in('status', ['pending', 'accepted', 'reported', 'disputed']).order('created_at')),
+    q(sb.from('ladder_matches').select('*').eq('status', 'closed').order('closed_at', { ascending: false }).limit(15)),
+    q(sb.from('wallet_reconciliation_v').select('ok')).catch(() => null),
+    q(sb.from('audit_logs').select('*').order('id', { ascending: false }).limit(40)).catch(() => []),
+    rpc('admin_user_overview', {}).catch(() => null)]);
+  const disp = open.filter(m => m.status === 'disputed'), stuck = open.filter(m => m.status === 'reported' || m.status === 'accepted'), bad = rec ? rec.filter(r => !r.ok).length : null;
+  const enrolled = new Set(RS.map(r => r.user_id)).size, mail = new Map((ov || []).map(x => [x.id, x.email]));
+  const T = { sfide: ['Sfide', disp.length], utenti: ['Utenti', 0], impostazioni: ['Regole', 0], registro: ['Registro', 0] };
+  $app.innerHTML = top() + `<h1 class="pg">Pannello <em>amministratore</em></h1>
+    <p class="lead" style="margin:0">Ogni intervento chiede una motivazione e finisce nel registro. Nulla viene cancellato.</p>
+    <div class="kpi"><div class="stat${disp.length ? ' ko' : ''}"><small>Contestate</small><b>${disp.length}</b><em>da decidere</em></div>
+      <div class="stat"><small>Sfide aperte</small><b>${open.length}</b><em>${stuck.length} in corso</em></div>
+      <div class="stat"><small>Iscritti</small><b>${enrolled}</b><em>su ${P.size} account</em></div>
+      <div class="stat${bad ? ' ko' : ''}"><small>Saldi</small><b>${bad == null ? '—' : bad ? bad : 'OK'}</b><em>${bad == null ? 'non disponibile' : bad ? 'non quadrano!' : 'tutti in quadratura'}</em></div></div>
+    <div class="seg tabs4" role="tablist">${Object.entries(T).map(([k, [l, n]]) => `<button data-tab="${k}" role="tab" aria-pressed="${tab === k}">${l}${n ? ` (${n})` : ''}</button>`).join('')}</div>
+    <div id="pane">${tab === 'sfide' ? paneSfide(disp, stuck, closed) : tab === 'utenti' ? paneUtenti(mail, ov) : tab === 'impostazioni' ? paneSet() : paneLog(au)}</div>`;
+}
+
+const mHead = m => `<div class="mt"><div class="p">${av(m.challenger_id, m.format)}<b>${esc(nick(m.challenger_id))}</b></div><span class="vs">VS</span><div class="p r">${av(m.opponent_id, m.format)}<b>${esc(nick(m.opponent_id))}</b></div></div>
+  <div class="meta"><span class="chip${m.status === 'disputed' ? ' bad' : ''}">${STATUS[m.status]}</span><span class="chip vio">${esc(m.format)}</span>${m.promo ? '<span class="chip gold">⭐ Promozione</span>' : ''}${m.reported_result ? `<span class="chip">${esc(resTxt(m))}</span>` : ''}<span class="mute small">${when(m.closed_at || m.reported_at || m.created_at)}</span></div>`;
+function paneSfide(disp, stuck, closed) {
+  const live = m => `<div class="card mcard${m.status === 'disputed' ? ' todo' : ''}">${mHead(m)}${m.dispute_reason ? `<p class="why">“${esc(m.dispute_reason)}”</p>` : ''}
+    <div class="ctl"><select class="in" id="o-${m.id}" aria-label="Esito">${outcomeDefault(m)}</select><button class="btn gold sm" data-a="resolve" data-id="${m.id}">Decidi</button><button class="btn bad sm" data-a="void" data-id="${m.id}">Annulla match</button></div></div>`;
+  return `<h2 class="sec">Contestate</h2>${disp.map(live).join('') || '<div class="empty">Nessuna sfida contestata.</div>'}
+    <h2 class="sec">In corso o in attesa di conferma</h2>${stuck.map(live).join('') || '<div class="empty">Nessuna sfida ferma.</div>'}
+    <h2 class="sec">Ultimi risultati chiusi</h2><p class="mute small" style="margin:-4px 2px 10px">Correggere o annullare un risultato ricalcola Elo, ranghi e premi.</p>
+    ${closed.map(m => `<div class="card mcard">${mHead(m)}<div class="ctl"><select class="in" id="o-${m.id}" aria-label="Risultato corretto">${outcomeDefault(m)}</select><button class="btn sm" data-a="correct" data-id="${m.id}">Correggi</button><button class="btn bad sm" data-a="cancel" data-id="${m.id}">Annulla risultato</button></div></div>`).join('') || '<div class="empty">Nessun risultato.</div>'}`;
+}
+const outcomeDefault = m => outOpts(m).replace(`value="${m.reported_result}|${m.reported_score}"`, `value="${m.reported_result}|${m.reported_score}" selected`);
+
+function paneUtenti(mail, ov) {
+  const f = filter.toLowerCase(), users = [...P.values()].filter(u => !f || u.nickname.toLowerCase().includes(f) || String(mail.get(u.id) || '').toLowerCase().includes(f)).sort((a, b) => a.nickname.localeCompare(b.nickname));
+  return `<input class="in search" id="uq" type="search" placeholder="Cerca per nickname o email" value="${esc(filter)}" aria-label="Cerca utenti">
+    ${ov ? '' : '<p class="mute small">Le email non sono disponibili (manca la migrazione 012).</p>'}
+    <h2 class="sec">${users.length} ${users.length === 1 ? 'utente' : 'utenti'}</h2><div class="lst">${users.map(u => { const rk = RS.filter(r => r.user_id === u.id);
+      return `<div class="urow${u.suspended ? ' susp' : ''}"><div class="ugrid">${av(u.id)}<div style="min-width:0"><b>${esc(u.nickname)}</b>${u.suspended ? ' <span class="chip bad">Sospeso</span>' : ''}<small class="mute" style="display:block;overflow-wrap:anywhere;font-size:.78rem">${esc(mail.get(u.id) || '')}</small>
+        <div class="ranks">${rk.length ? rk.map(r => `<span class="chip" style="color:${RANKS[r.tier - 1][1]};border-color:${RANKS[r.tier - 1][1]}66">${esc(r.format)} · ${RANKS[r.tier - 1][0]}</span>`).join('') : '<span class="chip">Non iscritto</span>'}</div></div></div>
+        <div class="ctl">${u.id === me.id ? `<span class="chip vio">${ROLE[u.role]} (tu)</span>` : `<select class="in" data-role="${u.id}" aria-label="Ruolo di ${esc(u.nickname)}">${Object.entries(ROLE).map(([k, l]) => `<option value="${k}"${k === u.role ? ' selected' : ''}>${l}</option>`).join('')}</select>
+          <button class="btn sm ${u.suspended ? 'good' : 'bad'}" data-a="susp" data-id="${u.id}" data-on="${u.suspended ? 0 : 1}">${u.suspended ? 'Riattiva' : 'Sospendi'}</button>`}
+          <button class="btn sm" data-a="adj" data-id="${u.id}">Rettifica BC</button></div></div>`; }).join('') || '<div class="empty">Nessun utente trovato.</div>'}</div>`;
+}
+
+function paneSet() {
+  return GROUPS.map(([ic, t, d, items]) => `<div class="card grp"><h3>${ic} ${t}</h3><p>${d}</p>${items.filter(([k]) => k in S).map(([k, l, h, sw]) => `<div class="set"><b>${l}</b><small>${h}</small><div class="ctl">${sw
+      ? `<button class="sw" role="switch" aria-checked="${S[k] === 1}" aria-label="${esc(l)}" data-a="toggle" data-k="${k}"></button>`
+      : `<input class="in" type="number" inputmode="numeric" min="0" step="1" id="s-${k}" value="${S[k]}" aria-label="${esc(l)}"><button class="btn sm" data-a="save" data-k="${k}">Salva</button>`}</div></div>`).join('')}</div>`).join('')
+    + `<div class="card grp"><h3>📡 Notifiche push</h3><p>Chiave pubblica VAPID per inviare notifiche sul telefono.</p><div class="row"><input class="in" id="vk" placeholder="Incolla la chiave pubblica" autocomplete="off"><button class="btn sm" data-a="vapid">Salva chiave</button></div></div>`;
+}
+
+function paneLog(au) {
+  return `<div class="row" style="margin-top:14px"><button class="btn" data-a="export">⤓ Esporta tutto lo storico (JSON)</button></div>
+    <h2 class="sec">Ultimi interventi</h2><div class="lst audit">${au.map(a => `<div class="arow"><div class="g"><b>${esc(a.action.replace(/_/g, ' '))}</b><small>${esc(nick(a.actor_id))} · ${when(a.created_at)}${a.entity ? ' · ' + esc(a.entity) : ''}</small>${a.reason ? `<small>“${esc(a.reason)}”</small>` : ''}</div></div>`).join('') || '<div class="empty">Registro vuoto.</div>'}</div>`;
+}
+
+/* azioni */
+const A = {
+  resolve: async b => { const [r, s] = document.getElementById('o-' + b.dataset.id).value.split('|'), why = await reason('Decidi il risultato', 'La sfida si chiude con questo esito: ranghi, Elo e premi si aggiornano.', 'Decidi'); if (!why) return; await rpc('admin_ladder_resolve', { p_id: b.dataset.id, p_result: r, p_score: s, p_reason: why }); toast('Sfida decisa.'); },
+  void: async b => { const why = await reason('Annulla il match', 'La sfida viene annullata senza toccare ranghi ed Elo.', 'Annulla match', 1); if (!why) return; await rpc('admin_ladder_void', { p_id: b.dataset.id, p_reason: why }); toast('Match annullato.'); },
+  correct: async b => { const [r, s] = document.getElementById('o-' + b.dataset.id).value.split('|'), why = await reason('Correggi il risultato', 'Elo e classifica del formato vengono ricalcolati; se cambia il vincitore, il premio passa al nuovo vincitore.', 'Correggi'); if (!why) return;
+    const x = await rpc('admin_ladder_correct', { p_id: b.dataset.id, p_result: r, p_score: s, p_reason: why }); toast('Risultato corretto.' + (x && x.reward_taken_back > 0 ? ` Tolti ${x.reward_taken_back} BC al vecchio vincitore.` : '')); },
+  cancel: async b => { const why = await reason('Annulla il risultato', 'Come se la partita non fosse mai stata giocata: Elo ricalcolato, rango ripristinato, premio tolto al vincitore.', 'Annulla risultato', 1); if (!why) return; await rpc('admin_ladder_cancel_closed', { p_id: b.dataset.id, p_reason: why }); toast('Risultato annullato.'); },
+  susp: async b => { const on = b.dataset.on === '1', why = await reason(on ? `Sospendi ${esc(nick(b.dataset.id))}` : `Riattiva ${esc(nick(b.dataset.id))}`, on ? 'Non potrà sfidare né scommettere e sparisce dalle classifiche.' : '', on ? 'Sospendi' : 'Riattiva', on); if (!why) return; await rpc('admin_set_suspended', { p_user: b.dataset.id, p_on: on, p_reason: why }); toast(on ? 'Utente sospeso.' : 'Utente riattivato.'); },
+  adj: async b => { const v = await amount(nick(b.dataset.id)); if (v == null) return; const why = await reason(`Rettifica di ${v > 0 ? '+' : ''}${num(v)} BC`, `Per ${esc(nick(b.dataset.id))}.`, 'Registra'); if (!why) return; await rpc('admin_adjust_balance', { p_user: b.dataset.id, p_amount: v, p_reason: why }); toast('Rettifica registrata.'); },
+  save: async b => { const k = b.dataset.k, v = document.getElementById('s-' + k).value.trim(); if (!/^\d+$/.test(v)) { toast('Serve un numero intero non negativo.', 1); return; } if (+v === S[k]) { toast('Valore invariato.'); return; }
+    const why = await reason('Modifica impostazione', `${esc(SD[k] || k)}: da ${num(S[k])} a ${num(+v)}.`, 'Salva'); if (!why) return; await rpc('admin_set_setting', { p_key: k, p_value: +v, p_reason: why }); toast('Impostazione salvata.'); },
+  toggle: async b => { const k = b.dataset.k, v = S[k] === 1 ? 0 : 1, why = await reason(v ? 'Attiva' : 'Disattiva', esc(SD[k] || k), v ? 'Attiva' : 'Disattiva', !v); if (!why) return; await rpc('admin_set_setting', { p_key: k, p_value: v, p_reason: why }); toast(v ? 'Attivato.' : 'Disattivato.'); },
+  vapid: async () => { const k = document.getElementById('vk').value.trim(); if (!k) { toast('Incolla la chiave pubblica.', 1); return; } const why = await reason('Chiave per le notifiche push', '', 'Salva'); if (!why) return; await rpc('admin_set_push_key', { p_key: k, p_reason: why }); toast('Chiave salvata.'); },
+  export: async () => { const d = await rpc('admin_export', {}), l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], { type: 'application/json' })); l.download = 'vertex-storico-' + new Date().toLocaleDateString('sv') + '.json'; l.click(); return 'keep'; }
+};
+function amount(who) {
+  return new Promise(res => {
+    const d = document.createElement('div'); d.className = 'sh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+    d.innerHTML = `<div class="pn"><div class="grab" aria-hidden="true"></div><h3>Rettifica BC</h3><p class="mute small" style="margin:4px 0 0">Per ${esc(who)}. Negativo per addebitare.</p>
+      <form><label class="f" for="amt">Importo in BC</label><input class="in" id="amt" type="number" step="1" required inputmode="numeric"><div class="qk">${[-100, 100, 500, 1000].map(n => `<button type="button" data-n="${n}">${n > 0 ? '+' : ''}${num(n)}</button>`).join('')}</div>
+      <div class="row" style="margin-top:14px"><button class="btn gold" type="submit">Avanti</button><button class="btn" type="button" data-x>Annulla</button></div></form></div>`;
+    document.body.appendChild(d); requestAnimationFrame(() => d.classList.add('on'));
+    const i = d.querySelector('input'); setTimeout(() => i.focus(), 250);
+    const close = v => { d.classList.remove('on'); setTimeout(() => d.remove(), 220); res(v); };
+    d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-x]')) close(null); const n = e.target.closest('[data-n]'); if (n) i.value = n.dataset.n; });
+    d.querySelector('form').onsubmit = e => { e.preventDefault(); const v = parseInt(i.value, 10); if (!v) { toast('Importo non valido.', 1); return; } close(v); };
+  });
+}
+$app.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab]'); if (t) { tab = t.dataset.tab; try { sessionStorage.setItem('adm.tab', tab); } catch (er) { } go(); return; }
+  const b = e.target.closest('[data-a]'); if (b && A[b.dataset.a]) busy(b, async () => { const r = await A[b.dataset.a](b); if (r !== 'keep') { await load(); await render(); } });
+});
+$app.addEventListener('change', e => {
+  const s = e.target.closest('[data-role]'); if (!s) return;
+  busy(s, async () => { const why = await reason(`${esc(nick(s.dataset.role))}: ${ROLE[s.value]}`, 'Cambio di ruolo.', 'Cambia ruolo'); if (why) { await rpc('admin_set_role', { p_user: s.dataset.role, p_role: s.value, p_reason: why }); toast('Ruolo aggiornato.'); await load(); } await render(); });
+});
+let qt; $app.addEventListener('input', e => { if (e.target.id !== 'uq') return; filter = e.target.value; clearTimeout(qt); qt = setTimeout(async () => { await render(); const i = document.getElementById('uq'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 250); });
+
+const gate = (t, m) => { $app.innerHTML = `<div class="gate"><div class="core"><i></i><i></i><img class="logo" src="vertex-logo.svg?v=1" alt=""></div><h1 class="pg">${t}</h1><p class="lead">${m}</p><a class="btn gold" href="index.html">Vai all’app</a></div>`; };
+async function go() { try { await render(); } catch (e) { $app.innerHTML = top() + `<div class="empty" style="margin-top:20px"><b>Qualcosa è andato storto</b>${esc(e.message)}</div>`; } }
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) { gate('Accesso richiesto', 'Entra nell’app con il tuo account amministratore, poi torna qui.'); return; }
+  try { await load(); } catch (e) { gate('Database non raggiungibile', esc(e.message)); return; }
+  me = P.get(session.user.id);
+  if (!me || me.role !== 'admin') { gate('Area riservata', 'Questo pannello è solo per gli amministratori. I moderatori decidono le sfide contestate dal Profilo dell’app.'); return; }
+  go();
+}
+if (!window.supabase) { gate('Connessione assente', 'Controlla la rete e ricarica la pagina.'); return; }
+sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+boot();
+})();
+</script>
+</body></html>
