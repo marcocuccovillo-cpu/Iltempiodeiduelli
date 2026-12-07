@@ -6,7 +6,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=4" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vertex.css?v=1">
+<link rel="stylesheet" href="vertex.css?v=2">
 <style>
 /* solo pannello amministratore: il resto della grafica è in vertex.css */
 .wrap.adm{max-width:760px;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
@@ -15,6 +15,7 @@
 .kpi .stat b{font:700 1.9rem/1.1 var(--disp);color:var(--cy);text-shadow:0 0 14px rgba(62,240,255,.4)}.kpi .stat.ko b{color:var(--bad);text-shadow:0 0 14px rgba(255,79,123,.5)}
 .kpi .stat em{display:block;margin-top:2px}
 .seg.tabs4{margin-top:18px;position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:20;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.sea .row .in{flex:1 1 180px}.sea .season{margin:4px 0 12px}
 .seg.tabs4 button{font-size:.78rem;padding:0 4px}
 .arow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}.arow:first-child{border-top:0}
 .arow .g{flex:1;min-width:0}.arow .g b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.arow .g small{display:block;color:var(--mu);font-size:.78rem;overflow-wrap:anywhere}
@@ -56,7 +57,7 @@ const $app = document.getElementById('app'), $toast = document.getElementById('t
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = n => Number(n || 0).toLocaleString('it-IT');
 const when = d => d ? new Date(d).toLocaleString('it-IT', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-let sb, me, P = new Map(), S = {}, SD = {}, RS = [], tab = (() => { try { return sessionStorage.getItem('adm.tab') || 'sfide'; } catch (e) { return 'sfide'; } })(), tt, filter = '';
+let sb, me, P = new Map(), S = {}, SEA = null, SD = {}, RS = [], tab = (() => { try { return sessionStorage.getItem('adm.tab') || 'sfide'; } catch (e) { return 'sfide'; } })(), tt, filter = '';
 const toast = (m, bad) => { $toast.textContent = m; $toast.className = 'toast' + (bad ? ' bad' : ''); $toast.hidden = false; clearTimeout(tt); tt = setTimeout(() => $toast.hidden = true, 4200); };
 async function q(b) { const { data, error } = await b; if (error) throw new Error(error.message); return data; }
 async function rpc(n, a) { const { data, error } = await sb.rpc(n, a); if (error) throw new Error(error.message); return data; }
@@ -138,6 +139,7 @@ const STATUS = { pending: 'In attesa', accepted: 'Accettata', reported: 'Risulta
 async function load() {
   const [ps, st, rs] = await Promise.all([q(sb.from('profiles').select('id,nickname,avatar,avatar_img,role,suspended')), q(sb.from('system_settings').select('key,value_int,description')), q(sb.from('ladder_rank_standings_v').select('user_id,format,tier'))]);
   P = new Map(ps.map(p => [p.id, p])); S = Object.fromEntries(st.map(s => [s.key, s.value_int])); SD = Object.fromEntries(st.map(s => [s.key, s.description])); RS = rs;
+  SEA = (await q(sb.from('ladder_seasons').select('number,name,started_at').order('number', { ascending: false }).limit(1)).catch(() => []))[0] || null;
 }
 
 async function render() {
@@ -188,7 +190,10 @@ function paneSet() {
   return GROUPS.map(([ic, t, d, items]) => `<div class="card grp"><h3>${ic} ${t}</h3><p>${d}</p>${items.filter(([k]) => k in S).map(([k, l, h, sw]) => `<div class="set"><b>${l}</b><small>${h}</small><div class="ctl">${sw
       ? `<button class="sw" role="switch" aria-checked="${S[k] === 1}" aria-label="${esc(l)}" data-a="toggle" data-k="${k}"></button>`
       : `<input class="in" type="number" inputmode="numeric" min="0" step="1" id="s-${k}" value="${S[k]}" aria-label="${esc(l)}"><button class="btn sm" data-a="save" data-k="${k}">Salva</button>`}</div></div>`).join('')}</div>`).join('')
-    + `<div class="card grp season"><h3>🌀 Stagione</h3><p>${S.ladder_season_start ? `Stagione in corso dal <b>${when(S.ladder_season_start * 1000)}</b>.` : 'Nessuna stagione aperta finora.'} Una nuova stagione azzera vittorie, pareggi, sconfitte ed Elo di tutti e riporta ogni duellante a Sentinella. Partite, BC e scommesse restano.</p><button class="btn bad" data-a="season">Apri una nuova stagione</button></div>`
+    + `<div class="card grp sea"><h3>🌀 Stagione</h3>${SEA ? `<div class="season"><i class="live" aria-hidden="true"></i><span class="sn"><small>Stagione ${SEA.number} in corso</small><b>${esc(SEA.name)}</b></span><span class="sd">dal<br><b>${when(SEA.started_at)}</b></span></div>
+      <div class="row"><input class="in" id="sea-name" maxlength="32" placeholder="Nuovo nome della stagione" value="${esc(SEA.name)}" aria-label="Nome della stagione"><button class="btn sm" data-a="seaname">Rinomina</button></div>` : '<p>Esegui la migrazione 067 per dare un nome alle stagioni.</p>'}
+      <p style="margin:16px 0 8px">Una nuova stagione azzera vittorie, pareggi, sconfitte ed Elo di tutti e riporta ogni duellante a Sentinella. Partite, BC e scommesse restano.</p>
+      <div class="row"><input class="in" id="sea-new" maxlength="32" placeholder="Nome della stagione ${SEA ? SEA.number + 1 : 'nuova'}" aria-label="Nome della nuova stagione"><button class="btn bad" data-a="season">Apri nuova stagione</button></div></div>`
     + `<div class="card grp"><h3>📡 Notifiche push</h3><p>Chiave pubblica VAPID per inviare notifiche sul telefono.</p><div class="row"><input class="in" id="vk" placeholder="Incolla la chiave pubblica" autocomplete="off"><button class="btn sm" data-a="vapid">Salva chiave</button></div></div>`;
 }
 
@@ -209,8 +214,11 @@ const A = {
   save: async b => { const k = b.dataset.k, v = document.getElementById('s-' + k).value.trim(); if (!/^\d+$/.test(v)) { toast('Serve un numero intero non negativo.', 1); return; } if (+v === S[k]) { toast('Valore invariato.'); return; }
     const why = await reason('Modifica impostazione', `${esc(SD[k] || k)}: da ${num(S[k])} a ${num(+v)}.`, 'Salva'); if (!why) return; await rpc('admin_set_setting', { p_key: k, p_value: +v, p_reason: why }); toast('Impostazione salvata.'); },
   toggle: async b => { const k = b.dataset.k, v = S[k] === 1 ? 0 : 1, why = await reason(v ? 'Attiva' : 'Disattiva', esc(SD[k] || k), v ? 'Attiva' : 'Disattiva', !v); if (!why) return; await rpc('admin_set_setting', { p_key: k, p_value: v, p_reason: why }); toast(v ? 'Attivato.' : 'Disattivato.'); },
-  season: async () => { const why = await reason('Apri una nuova stagione', 'Vittorie, pareggi, sconfitte ed Elo di <b>tutti</b> tornano a zero e ogni duellante riparte da Sentinella. Non si può annullare.', 'Azzera e apri', 1); if (!why) return;
-    const r = await rpc('admin_ladder_new_season', { p_reason: why }); toast(`Nuova stagione aperta: ${r.ranks} iscrizioni azzerate.`); },
+  seaname: async () => { const n = document.getElementById('sea-name').value.trim(); if (n.length < 2) { toast('Il nome deve avere almeno 2 caratteri.', 1); return; } if (SEA && n === SEA.name) { toast('Nome invariato.'); return; }
+    const why = await reason('Rinomina la stagione', `«${esc(SEA ? SEA.name : '')}» diventa «${esc(n)}».`, 'Rinomina'); if (!why) return; await rpc('admin_ladder_season_rename', { p_name: n, p_reason: why }); toast('Stagione rinominata.'); },
+  season: async () => { const n = document.getElementById('sea-new').value.trim(); if (n.length < 2) { toast('Scrivi il nome della nuova stagione.', 1); document.getElementById('sea-new').focus(); return; }
+    const why = await reason(`Apri la stagione «${esc(n)}»`, 'Vittorie, pareggi, sconfitte ed Elo di <b>tutti</b> tornano a zero e ogni duellante riparte da Sentinella. Non si può annullare.', 'Azzera e apri', 1); if (!why) return;
+    const r = await rpc('admin_ladder_new_season', { p_name: n, p_reason: why }); toast(`Stagione ${r.number} · ${r.name} aperta: ${r.ranks} iscrizioni azzerate.`); },
   vapid: async () => { const k = document.getElementById('vk').value.trim(); if (!k) { toast('Incolla la chiave pubblica.', 1); return; } const why = await reason('Chiave per le notifiche push', '', 'Salva'); if (!why) return; await rpc('admin_set_push_key', { p_key: k, p_reason: why }); toast('Chiave salvata.'); },
   export: async () => { const d = await rpc('admin_export', {}), l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], { type: 'application/json' })); l.download = 'vertex-storico-' + new Date().toLocaleDateString('sv') + '.json'; l.click(); return 'keep'; }
 };

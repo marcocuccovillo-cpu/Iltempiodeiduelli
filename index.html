@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=4" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vertex.css?v=1">
+<link rel="stylesheet" href="vertex.css?v=2">
 </head><body>
 <div class="wrap" id="app"><div class="boot"><div class="core"><i></i><i></i><img class="logo" src="vertex-logo.svg?v=1" alt=""></div><b>VERTEX</b><small>Sincronizzazione</small><span class="bar2"><i></i></span></div></div>
 <div class="tabs" id="tabs" hidden><nav aria-label="Sezioni">
@@ -31,7 +31,7 @@ const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBh
 const FORMATS = ['Advanced', 'Edison'];
 const KIND = { initial_bonus: 'Bonus di benvenuto', ladder_reward: 'Vittoria in Ladder', bet_stake: 'Scommessa piazzata', bet_payout: 'Scommessa vinta', bet_refund: 'Puntata restituita', bet_reversal: 'Scommessa ricalcolata', admin_adjustment: 'Rettifica', onboarding_bonus: 'Primi passi', invite_reward: 'Premio invito', invite_bonus: 'Bonus invito' };
 const $app = document.getElementById('app'), $tabs = document.getElementById('tabs'), $toast = document.getElementById('toast');
-let sb, me = null, wallet = 0, S = {}, P = new Map(), RS = [], LOG = new Map(), MY = [], tt, fmt = (() => { try { return localStorage.getItem('tp.fmt') || 'Advanced'; } catch (e) { return 'Advanced'; } })();
+let sb, me = null, wallet = 0, S = {}, SEA = null, P = new Map(), RS = [], LOG = new Map(), MY = [], tt, fmt = (() => { try { return localStorage.getItem('tp.fmt') || 'Advanced'; } catch (e) { return 'Advanced'; } })();
 
 /* ---------- utilità ---------- */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -58,7 +58,7 @@ const set = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
 const inviteCode = () => { try { return localStorage.getItem('bm.invito'); } catch (e) { return null; } };
 async function inviteWA() {
   const r = await rpc('my_invite'), url = new URL('index.html?invito=' + r.code, location.href).href;
-  const txt = `⚔️ Ti sfido su VERTEX Duel League, la Ladder del Tempio Dei Duelli! Iscriviti, parti da Sentinella e scala i ranghi fino a Vertex. Entra da qui: ${url}`;
+  const txt = `⚔️ Ti sfido su VERTEX Duel League, la Ladder del Tempio Dei Duelli!${SEA ? ` È in corso la ${seaName()}.` : ''} Iscriviti, parti da Sentinella e scala i ranghi fino a Vertex. Entra da qui: ${url}`;
   const wa = 'https://wa.me/?text=' + encodeURIComponent(txt);
   const w = window.open(wa, '_blank'); if (!w) location.href = wa;
 }
@@ -87,8 +87,13 @@ async function loadCore() {
   if (!me) return false;
   const [w, st] = await Promise.all([q(sb.from('wallets').select('balance').eq('user_id', me.id)), q(sb.from('system_settings').select('key,value_int'))]);
   wallet = (w[0] || {}).balance || 0; S = Object.fromEntries(st.map(s => [s.key, s.value_int]));
+  await loadSeason();
   return true;
 }
+/* stagione in corso: numero, nome, inizio (si legge anche senza account, per la schermata di accesso) */
+async function loadSeason() { try { SEA = (await q(sb.from('ladder_seasons').select('number,name,started_at').order('number', { ascending: false }).limit(1)))[0] || null; } catch (e) { SEA = null; } }
+const seaName = () => SEA ? `Stagione ${SEA.number} · ${SEA.name}` : '';
+const seaBanner = () => SEA ? `<div class="season" role="note"><i class="live" aria-hidden="true"></i><span class="sn"><small>Stagione ${SEA.number} in corso</small><b>${esc(SEA.name)}</b></span><span class="sd">dal<br><b>${new Date(SEA.started_at).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric' })}</b></span></div>` : '';
 /* inizio della stagione in corso: si mostrano solo le partite chiuse da quel momento */
 const SEASON = () => new Date((S.ladder_season_start || 0) * 1000).toISOString();
 async function loadLadder() {
@@ -136,7 +141,7 @@ async function vClassifica() {
   const groups = [6, 5, 4, 3, 2, 1].map(t => [t, rows.filter(r => r.tier === t)]).filter(g => g[1].length);
   const recent = await q(sb.from('ladder_matches').select('id,challenger_id,opponent_id,format,reported_result,reported_score,promo,closed_at').eq('status', 'closed').eq('format', fmt).gte('closed_at', SEASON()).order('closed_at', { ascending: false }).limit(8));
   $app.innerHTML = top('Vertex', 'Duel League') + `
-    <h1 class="pg">Classifica <em>a ranghi</em></h1>
+    <h1 class="pg">Classifica <em>a ranghi</em></h1>${seaBanner()}
     <div class="seg" role="group" aria-label="Formato">${FORMATS.map(f => `<button data-fmt="${f}" aria-pressed="${f === fmt}">${f}</button>`).join('')}</div>
     ${mine ? myRankCard(mine) : joinCard(fmt)}
     <div class="ladder">${groups.length ? groups.map(([t, l]) => `<h2 class="sec rkh" style="--rc:${RANKS[t - 1][1]}">${emb(t, 24)}<span>${rname(t)}</span><small>${l.length} ${l.length === 1 ? 'duellante' : 'duellanti'}</small></h2>
@@ -176,7 +181,7 @@ async function playerSheet(id) {
   const hist = await q(sb.from('ladder_matches').select('*').or(`challenger_id.eq.${id},opponent_id.eq.${id}`).eq('status', 'closed').gte('closed_at', SEASON()).order('closed_at', { ascending: false }).limit(10));
   const open = MY.find(m => isOpen(m) && (m.challenger_id === id || m.opponent_id === id));
   sheet(`<div style="display:flex;align-items:center;gap:14px">${av(id, 'lg')}<div><h3>${esc(p.nickname)}</h3>${p.role !== 'user' ? `<span class="chip vio">${{ organizer: 'Organizzatore', moderator: 'Moderatore', admin: 'Amministratore' }[p.role] || ''}</span>` : ''}</div></div>
-    <div class="stats">${FORMATS.map(f => { const s = rk(id, f); return `<div class="stat rks"><small>${f}</small>${s ? `<b>${emb(s.tier, 26)}${rname(s.tier)}</b>${s.tier < 6 ? pips(s.points) : ''}<em>${s.position}º · ${s.wins}V ${s.draws}P ${s.losses}S</em>` : '<b>—</b><em>non iscritto</em>'}</div>`; }).join('')}</div>
+    ${SEA ? `<h2 class="sec">${esc(seaName())}</h2>` : ''}<div class="stats">${FORMATS.map(f => { const s = rk(id, f); return `<div class="stat rks"><small>${f}</small>${s ? `<b>${emb(s.tier, 26)}${rname(s.tier)}</b>${s.tier < 6 ? pips(s.points) : ''}<em>${s.position}º · ${s.wins}V ${s.draws}P ${s.losses}S</em>` : '<b>—</b><em>non iscritto</em>'}</div>`; }).join('')}</div>
     <h2 class="sec">Ultime partite</h2>${hist.length ? `<div class="lst">${hist.map(m => myRes(m, id)).join('')}</div>` : '<div class="empty">Nessuna partita conclusa.</div>'}
     <div class="row" style="margin-top:16px">${id === me.id ? '' : open ? '<span class="mute small" style="flex:1;align-self:center">Avete già una sfida aperta.</span>' : `<button class="btn gold" data-new="1" data-op="${id}">⚔️ Sfida ${esc(p.nickname)}</button>`}<button class="btn" data-close>Chiudi</button></div>`);
 }
@@ -347,7 +352,7 @@ async function vProfilo() {
   if (staff) disp = await q(sb.from('ladder_matches').select('*').eq('status', 'disputed').order('created_at')).catch(() => []);
   $app.innerHTML = top('Profilo', 'Vertex Duel League') + `
     <div class="hero"><button class="avbtn" data-a="photo" aria-label="Cambia la foto del profilo">${av(me.id, 'xl')}<span aria-hidden="true">📷</span></button><input type="file" id="avf" accept="image/*" hidden><div><h1>${esc(me.nickname)}</h1>${me.role !== 'user' ? `<span class="chip vio">${{ organizer: 'Organizzatore', moderator: 'Moderatore', admin: 'Amministratore' }[me.role]}</span>` : '<span class="chip">Duellante</span>'}</div></div>
-    <div class="stats">${FORMATS.map(f => { const s = rk(me.id, f); return `<div class="stat rks"><small>${f}</small>${s ? `<b>${emb(s.tier, 26)}${rname(s.tier)}</b>${s.tier < 6 ? pips(s.points) : ''}<em>${s.position}º · ${s.wins}V ${s.draws}P ${s.losses}S</em>` : `<b>—</b><button class="btn sm gold" data-a="join" data-f="${f}" style="margin-top:6px">Iscriviti</button>`}</div>`; }).join('')}</div>
+    ${SEA ? `<h2 class="sec">${esc(seaName())}</h2>` : ''}<div class="stats">${FORMATS.map(f => { const s = rk(me.id, f); return `<div class="stat rks"><small>${f}</small>${s ? `<b>${emb(s.tier, 26)}${rname(s.tier)}</b>${s.tier < 6 ? pips(s.points) : ''}<em>${s.position}º · ${s.wins}V ${s.draws}P ${s.losses}S</em>` : `<b>—</b><button class="btn sm gold" data-a="join" data-f="${f}" style="margin-top:6px">Iscriviti</button>`}</div>`; }).join('')}</div>
     <div class="stat" style="margin-top:10px;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(232,184,74,.16),var(--surf));border-color:rgba(232,184,74,.35)"><div style="flex:1"><small>Saldo</small><b style="color:var(--gold2)">${num(wallet)} BC</b><em>Black Credits: si vincono in Ladder e con le scommesse. Solo virtuali.</em></div></div>
     ${staff ? `<h2 class="sec">Amministrazione</h2><div class="lst menu">
       <button data-a="disputes"><i>⚖️</i><span><b>Sfide contestate</b><small>${disp.length ? disp.length + ' da decidere' : 'Nessuna da decidere'}</small></span><em>›</em></button>
@@ -381,7 +386,7 @@ function disputesSheet() {
 }
 function howSheet() {
   sheet(`<h3>Come funziona</h3>
-    <h2 class="sec">🛡️ Ranghi</h2><p style="margin:0">Ti iscrivi alla Ladder di un formato (Advanced o Edison) e parti da <b>Sentinella</b>. I ranghi: ${RANKS.map(r => r[0]).join(' › ')}. Ogni vittoria vale un punto; con <b>${NEED()} punti</b> sblocchi la <b>sfida di promozione</b> contro un duellante del tuo stesso rango: se vinci sali, se perdi torni a ${NEED() - 1} punti. Ogni sconfitta toglie un punto; a 0 punti, ${DEM()} sconfitte di fila ti fanno scendere di un rango. Tra ranghi lontani la partita non conta per il rango.</p>
+    <h2 class="sec">🛡️ Ranghi</h2><p style="margin:0">${SEA ? `Ora si gioca la <b>${esc(seaName())}</b>: a ogni nuova stagione vittorie e sconfitte ripartono da zero e tutti tornano Sentinella. ` : ''}Ti iscrivi alla Ladder di un formato (Advanced o Edison) e parti da <b>Sentinella</b>. I ranghi: ${RANKS.map(r => r[0]).join(' › ')}. Ogni vittoria vale un punto; con <b>${NEED()} punti</b> sblocchi la <b>sfida di promozione</b> contro un duellante del tuo stesso rango: se vinci sali, se perdi torni a ${NEED() - 1} punti. Ogni sconfitta toglie un punto; a 0 punti, ${DEM()} sconfitte di fila ti fanno scendere di un rango. Tra ranghi lontani la partita non conta per il rango.</p>
     <h2 class="sec">⚔️ Sfide</h2><p style="margin:0">Scegli tu l’avversario oppure premi <b>Trova avversario</b>: il Tempio sceglie il duellante più simile a te e gli manda la sfida. Giocate <b>al meglio di 3</b>, uno inserisce il risultato e l’altro lo conferma; se non siete d’accordo decide un amministratore. Una sfida non accettata scade dopo ${S.ladder_expiry_days || 7} giorni.${S.ladder_reward_enabled ? ` Ogni vittoria vale anche <b>${S.ladder_reward_bc || 0} BC</b>.` : ''}</p>
     <h2 class="sec">🎲 Scommesse</h2><p style="margin:0">Punta i tuoi BC su chi vincerà una sfida degli altri, finché non c’è un risultato. La quota si fissa quando punti e dipende dai risultati dei due giocatori e da quanto hanno già puntato gli altri. Se indovini incassi puntata × quota; con un pareggio o una sfida annullata la puntata torna indietro.</p>
     <h2 class="sec">🪙 BC</h2><p style="margin:0">I Black Credits sono solo virtuali: non si comprano e non si convertono in denaro.</p>
@@ -536,7 +541,7 @@ function install() { if (deferredInstall) { deferredInstall.prompt(); deferredIn
 function authView(mode) {
   $tabs.hidden = true;
   $app.innerHTML = `<div class="auth"><div class="core"><i></i><i></i><img class="logo" src="vertex-logo.svg?v=1" alt=""></div><h1 class="gl" data-t="VERTEX">VERTEX<small>DUEL LEAGUE</small></h1>
-    <p class="by">by Il Tempio Dei Duelli</p><p class="lead">La Ladder a ranghi della community Yu-Gi-Oh! di Bologna.</p>
+    <p class="by">by Il Tempio Dei Duelli</p>${SEA ? `<p class="seachip"><i class="live" aria-hidden="true"></i>${esc(seaName())} in corso</p>` : ''}<p class="lead">La Ladder a ranghi della community Yu-Gi-Oh! di Bologna.</p>
     <div class="feat"><div><b><svg viewBox="0 0 24 24"><path d="M4 4l9.5 9.5M4 4h4.5L19 14.5M4 4v4.5L14.5 19M14 17l3-3M17 20l3-3M15.5 15.5 20 20"/></svg></b>Sfida i duellanti</div><div><b><svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M8 14l4-3 4 3M8 10l4-3 4 3"/></svg></b>Scala i ranghi</div><div><b><svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg></b>Scommetti BC</div></div><div id="invb"></div>
     <div class="card"><div class="seg">${[['in', 'Accedi'], ['up', 'Registrati']].map(([k, l]) => `<button type="button" data-mode="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>
     <form id="af">${mode === 'up' ? '<label class="f" for="nk">Nickname</label><input class="in" id="nk" required minlength="3" maxlength="24" autocomplete="nickname">' : ''}
@@ -568,7 +573,7 @@ function nickView() {
 }
 async function boot() {
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) { me = null; try { const st = await q(sb.from('system_settings').select('key,value_int')); S = Object.fromEntries(st.map(s => [s.key, s.value_int])); } catch (e) { } authView('in'); return; }
+  if (!session) { me = null; try { const st = await q(sb.from('system_settings').select('key,value_int')); S = Object.fromEntries(st.map(s => [s.key, s.value_int])); } catch (e) { } await loadSeason(); authView('in'); return; }
   let ok;
   try { ok = await loadCore(); } catch (e) { $app.innerHTML = `<div class="empty" style="margin-top:40px"><b>Impossibile contattare il database</b>${esc(e.message)}</div>`; return; }
   if (!ok) { let n = null; try { n = localStorage.getItem('bm.nick'); } catch (e) { }
