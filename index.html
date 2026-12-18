@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=4" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vertex.css?v=3">
+<link rel="stylesheet" href="vertex.css?v=4">
 </head><body>
 <div class="wrap" id="app"><div class="boot"><div class="core"><i></i><i></i><img class="logo" src="vertex-logo.svg?v=1" alt=""></div><b>VERTEX</b><small>Sincronizzazione</small><span class="bar2"><i></i></span></div></div>
 <div class="tabs" id="tabs" hidden><nav aria-label="Sezioni">
@@ -366,7 +366,48 @@ function betSheet(btn) {
 }
 
 /* ---------- RUN: il registro dei tornei ---------- */
-let RT = [], RMM = [], RFEED = [];
+let RT = [], RMM = [], RFEED = [], RW = [], RWS = [];
+/* tornei settimanali dei negozi */
+const DAYS = ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'];
+const hm = s => String(s || '').slice(0, 5);
+const wDay = d => d === romeDay() ? 'Oggi' : d === romeDay(new Date(Date.now() + 864e5)) ? 'Domani' : dayIt(d);
+const wWho = w => RWS.filter(s => s.weekly_id === w.id && s.play_on === w.next_on).sort((a, b) => (a.created_at < b.created_at ? -1 : 1)).map(s => s.user_id);
+function wAct(w) {
+  const today = w.next_on === romeDay(), myT = today && RT.find(t => t.weekly_id === w.id && t.played_on === w.next_on && t.status === 'active');
+  if (myT) return `<button class="btn sm" data-rt="${myT.id}">🏁 Il tuo torneo</button>`;
+  if (today && !w.signups_open) return `<button class="btn gold sm" data-a="wkrun" data-w="${w.id}">🏁 Registra i risultati</button>`;
+  if (!w.signups_open) return '';
+  if (w.me_in) return `<span class="chip good">✔ Iscritto</span><button class="btn sm" data-a="wkleave" data-w="${w.id}">Ritirati</button>`;
+  if (w.capacity && w.signups >= w.capacity) return '<span class="chip bad">Completo</span>';
+  return `<button class="btn gold sm" data-a="wkjoin" data-w="${w.id}">Iscriviti</button>`;
+}
+function wCard(w) {
+  const who = wWho(w), cap = w.capacity, pct = cap ? Math.min(100, Math.round(w.signups / cap * 100)) : 0;
+  return `<div class="card wk${w.me_in ? ' in' : ''}${w.next_on === romeDay() ? ' today' : ''}" data-wk="${w.id}">
+    <div class="wh"><div class="wd"><small>${DAYS[w.weekday - 1].slice(0, 3)}</small><b>${hm(w.start_time)}</b></div><div class="g"><b>${esc(w.store)}</b><div class="mute small">${w.name ? esc(w.name) + ' · ' : ''}ogni ${DAYS[w.weekday - 1]} · <span class="fmtc">${esc(w.format)}</span>${w.fee ? ' · ' + esc(w.fee) : ''}</div></div><span class="when">${w.next_on ? wDay(w.next_on) : ''}</span></div>
+    <div class="aff"><span class="stack">${who.slice(0, 6).map(u => av(u, '', w.format)).join('')}${who.length > 6 ? `<i>+${who.length - 6}</i>` : ''}</span><span class="n"><b>${w.signups}</b>${cap ? `<small>/${cap}</small>` : ''} ${w.signups === 1 ? 'iscritto' : 'iscritti'}</span>${w.last_count ? `<small class="mute">la volta scorsa ${w.last_count}</small>` : ''}</div>
+    ${cap ? `<div class="capb" aria-hidden="true"><i style="width:${pct}%"></i></div>` : ''}
+    <div class="row wa2">${wAct(w)}</div></div>`;
+}
+async function wkSheet(id) {
+  let w = RW.find(x => x.id === id);
+  if (!w) { w = (await q(sb.from('run_weeklies_v').select('*').eq('id', id)))[0]; if (!w) { toast('Torneo non trovato.', 1); return; } RW.push(w); RWS = RWS.concat(await q(sb.from('run_weekly_signups').select('*').eq('weekly_id', id).gte('play_on', romeDay()))); }
+  const who = wWho(w);
+  sheet(`<h3>📅 ${esc(w.store)}</h3><p class="mute small" style="margin:0">${w.name ? esc(w.name) + ' · ' : ''}ogni <b>${DAYS[w.weekday - 1]}</b> alle <b>${hm(w.start_time)}</b> · ${esc(w.format)}${w.fee ? ' · quota ' + esc(w.fee) : ''}${w.capacity ? ' · ' + w.capacity + ' posti' : ''}</p>
+    ${w.notes ? `<p class="note" style="font-style:normal">${esc(w.notes)}</p>` : ''}
+    ${w.active && w.next_on ? `<h2 class="sec">${wDay(w.next_on)}${w.next_on !== romeDay() ? '' : ''} · ${new Date(w.next_on + 'T12:00:00Z').toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })}</h2>
+    <div class="stats"><div class="stat"><small>Iscritti</small><b>${w.signups}${w.capacity ? `<span style="font-size:.9rem;color:var(--mu)">/${w.capacity}</span>` : ''}</b><em>${w.signups_open ? 'iscrizioni aperte fino alle ' + hm(w.start_time) : 'iscrizioni chiuse'}</em></div><div class="stat"><small>La volta scorsa</small><b>${w.last_count || '—'}</b><em>${w.last_on ? dayIt(w.last_on) : 'prima edizione'}</em></div></div>
+    ${(w.skips || []).length ? `<p class="small" style="color:var(--warn);margin:10px 0 0">Non si gioca: ${w.skips.map(dayIt).join(', ')}</p>` : ''}
+    <div class="lst" style="margin-top:10px">${who.map(u => `<button class="li" data-pl="${u}">${av(u, '', w.format)}<span class="g"><b>${esc(nick(u))}</b>${(rk(u, w.format) || {}).elo ? `<small style="display:block">${rname(rk(u, w.format).tier)} · ${rk(u, w.format).elo} Elo</small>` : ''}</span><em class="mute">›</em></button>`).join('') || '<div class="empty">Ancora nessun iscritto: sii il primo!</div>'}</div>
+    <div class="row" style="margin-top:14px">${wAct(w)}<button class="btn sm" data-a="wkshare" data-w="${w.id}">📲 Condividi</button></div>` : '<div class="empty">Questo torneo al momento non si gioca.</div>'}
+    <button class="btn full" data-close style="margin-top:12px">Chiudi</button>`);
+}
+function wkShare(id) {
+  const w = RW.find(x => x.id === id); if (!w) return;
+  const url = new URL('index.html#/run/w/' + w.id, location.href).href;
+  const txt = `🏁 ${w.store}${w.name ? ' · ' + w.name : ''}: ${wDay(w.next_on).toLowerCase() === 'oggi' ? 'oggi' : DAYS[w.weekday - 1] + ' ' + new Date(w.next_on + 'T12:00:00Z').toLocaleDateString('it-IT', { day: 'numeric', month: 'long' })} alle ${hm(w.start_time)}, ${w.format}. Siamo già in ${w.signups}! Iscriviti su VERTEX: ${url}`;
+  const wa = 'https://wa.me/?text=' + encodeURIComponent(txt), x = window.open(wa, '_blank'); if (!x) location.href = wa;
+}
 const oppName = m => m.opp_user ? nick(m.opp_user) : m.opp_name;
 function rec(ms) { const a = ms.filter(m => m.status === 'active'); return { w: a.filter(m => m.result === 'win').length, l: a.filter(m => m.result === 'loss').length, d: a.filter(m => m.result === 'draw').length, e: a.reduce((s, m) => s + (m.elo_delta || 0), 0) }; }
 function rmRow(m, mine, open) {
@@ -391,7 +432,8 @@ async function vRun() {
     q(sb.from('run_matches').select('*').eq('user_id', me.id).neq('status', 'removed').gte('created_at', SEASON()).order('round')),
     q(sb.from('run_tournaments').select('*').eq('status', 'active').order('created_at', { ascending: false }).limit(25)),
     rpc('vx_objectives_mine').catch(() => [])]);
-  RT = mt; RMM = mm; RFEED = feed;
+  const [ws, wss] = await Promise.all([q(sb.from('run_weeklies_v').select('*').eq('active', true)).catch(() => []), q(sb.from('run_weekly_signups').select('*').gte('play_on', romeDay())).catch(() => [])]);
+  RT = mt; RMM = mm; RFEED = feed; RWS = wss; RW = ws.filter(w => w.next_on).sort((a, b) => a.next_on.localeCompare(b.next_on) || a.start_time.localeCompare(b.start_time));
   const open = mt.filter(runOpen), past = mt.filter(t => !runOpen(t)), others = feed.filter(t => t.user_id !== me.id).slice(0, 12);
   const of = t => mm.filter(m => m.tournament_id === t.id);
   const tot = rec(mm);
@@ -400,6 +442,7 @@ async function vRun() {
     <div class="stats"><div class="stat"><small>RUN in stagione</small><b>${tot.w}-${tot.l}-${tot.d}</b><em>V-S-P in ${mt.filter(t => t.status === "active").length} ${mt.filter(t => t.status === "active").length === 1 ? "torneo" : "tornei"}</em></div><div class="stat"><small>Elo dalla RUN</small><b>${dlt(tot.e) || '0'}</b><em>${FORMATS.map(f => rk(me.id, f) ? `${f} ${rk(me.id, f).elo}` : '').filter(Boolean).join(' · ') || 'nessun formato'}</em></div></div>
     <button class="btn gold full" data-a="rtnew" style="margin-top:14px">🏁 Registra il torneo di oggi</button>
     ${open.length ? `<h2 class="sec">Torneo in corso</h2>${open.map(t => tCard(t, of(t), true)).join('')}` : ''}
+    ${RW.length ? `<h2 class="sec">Tornei settimanali</h2><p class="mute small" style="margin:-4px 2px 4px">I tornei fissi dei negozi: iscriviti e guarda quanti ci saranno. Il giorno del torneo registri i risultati da qui.</p>${RW.map(wCard).join('')}` : ''}
     ${objCard(ob)}
     <h2 class="sec">Bacheca della community</h2>${others.length ? `<div class="lst">${others.map(feedRow).join('')}</div>` : '<div class="empty">Nessun torneo registrato dagli altri per ora.</div>'}
     ${past.length ? `<h2 class="sec">I tuoi tornei</h2>${past.map(t => tCard(t, of(t), true)).join('')}` : ''}`;
@@ -411,20 +454,22 @@ async function rtSheet(id) {
   const ms = await q(sb.from(mine ? 'run_matches' : 'run_matches_v').select('*').eq('tournament_id', id).order('round'));
   sheet(`<h3>🏁 Torneo RUN</h3>${tCard(t, ms.filter(m => m.status !== 'removed'), mine)}<p class="mute small" style="margin:10px 0 0">${mine ? 'Le note le vedi solo tu.' : 'Se un risultato non è vero, segnalalo: lo staff controlla e può annullarlo. Le partite RUN non cambiano il tuo Elo.'}</p><button class="btn full" data-close style="margin-top:12px">Chiudi</button>`);
 }
-function newTournament() {
-  let f = fmt;
+function newTournament(wid) {
+  let f = fmt; const w = wid && RW.find(x => x.id === wid);
   sheet(`<h3>🏁 Torneo di oggi</h3><p class="mute small" style="margin:0">Data: <b>${new Date().toLocaleDateString('it-IT', { timeZone: 'Europe/Rome', weekday: 'long', day: 'numeric', month: 'long' })}</b>. Si registrano solo i tornei del giorno: niente date passate.</p>
+    ${w ? `<div class="card wk" style="margin-top:12px"><div class="wh"><div class="wd"><small>${DAYS[w.weekday - 1].slice(0, 3)}</small><b>${hm(w.start_time)}</b></div><div class="g"><b>${esc(w.store)}</b><div class="mute small">${w.name ? esc(w.name) + ' · ' : ''}${esc(w.format)} · ${w.signups} iscritti</div></div></div></div>` : `
     <label class="f">Formato</label><div class="seg" id="fm">${FORMATS.map(x => `<button type="button" data-f="${x}" aria-pressed="${x === f}">${x}</button>`).join('')}</div>
     <label class="f" for="st">Negozio</label><input class="in" id="st" maxlength="60" autocomplete="off">
-    <label class="f" for="nm">Nome del torneo (facoltativo)</label><input class="in" id="nm" maxlength="60">
+    <label class="f" for="nm">Nome del torneo (facoltativo)</label><input class="in" id="nm" maxlength="60">`}
     <label class="f" for="dk">Il tuo deck</label><input class="in" id="dk" maxlength="60" autocomplete="off">
     <label class="f" for="np">Partecipanti (facoltativo)</label><input class="in" id="np" type="number" inputmode="numeric" min="2" max="512">
     <div class="row" style="margin-top:16px"><button class="btn gold" id="go">Registra il torneo</button><button class="btn" data-close>Annulla</button></div>`, (pn, close) => {
-    const fm = pn.querySelector('#fm'); fm.onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; f = b.dataset.f; fm.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+    const fm = pn.querySelector('#fm'); if (fm) fm.onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; f = b.dataset.f; fm.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
     const last = RT[0]; if (last) pn.querySelector('#dk').value = last.deck;
     pn.querySelector('#go').onclick = e => busy(e.currentTarget, async () => {
       const np = parseInt(pn.querySelector('#np').value, 10);
-      const t = await rpc('run_tournament_create', { p_format: f, p_store: pn.querySelector('#st').value.trim(), p_name: pn.querySelector('#nm').value.trim() || null, p_deck: pn.querySelector('#dk').value.trim(), p_players: np > 0 ? np : null, p_request_id: 'run-' + rid() });
+      const t = await rpc('run_tournament_create', w ? { p_format: null, p_store: null, p_name: null, p_deck: pn.querySelector('#dk').value.trim(), p_players: np > 0 ? np : null, p_request_id: 'run-' + rid(), p_weekly: w.id }
+        : { p_format: f, p_store: pn.querySelector('#st').value.trim(), p_name: pn.querySelector('#nm').value.trim() || null, p_deck: pn.querySelector('#dk').value.trim(), p_players: np > 0 ? np : null, p_request_id: 'run-' + rid() });
       close(); toast('Torneo registrato: aggiungi le partite man mano che le giochi.'); location.hash = '#/run'; await route(); matchSheet(t.id);
     });
   });
@@ -548,7 +593,8 @@ async function vProfilo() {
     ${objCard(ob)}
     ${staff ? `<h2 class="sec">Amministrazione</h2><div class="lst menu">
       <button data-a="disputes"><i>⚖️</i><span><b>Sfide contestate</b><small>${disp.length ? disp.length + ' da decidere' : 'Nessuna da decidere'}</small></span><em>›</em></button>
-      <a href="admin.html"><i>🛠️</i><span><b>Pannello amministratore</b><small>Sfide, segnalazioni RUN, premi, regole, registro</small></span><em>›</em></a></div>` : ''}
+      <a href="admin.html"><i>🛠️</i><span><b>Pannello amministratore</b><small>Sfide, segnalazioni RUN, tornei settimanali, premi, regole</small></span><em>›</em></a></div>` : ''}
+    ${me.role === 'organizer' ? `<h2 class="sec">Organizzatore</h2><div class="lst menu"><a href="admin.html"><i>📅</i><span><b>Tornei settimanali</b><small>Crea i tornei fissi del tuo negozio e salta le date</small></span><em>›</em></a></div>` : ''}
     ${inviteCard()}
     <h2 class="sec">Movimenti BC</h2>${led.length ? `<div class="lst">${led.map(l => `<div class="res"><div class="g"><b>${esc(KIND[l.kind] || l.memo || l.kind)}</b><small>${ago(l.created_at)}</small></div><span class="dl ${l.amount > 0 ? 'up' : 'dn'}">${l.amount > 0 ? '+' : ''}${num(l.amount)}</span></div>`).join('')}</div>` : '<div class="empty">Nessun movimento.</div>'}
     <h2 class="sec">Altro</h2><div class="lst menu">
@@ -582,7 +628,7 @@ function howSheet() {
   sheet(`<h3>Come funziona</h3>
     <h2 class="sec">🛡️ Elo e ranghi</h2><p style="margin:0">${SEA ? `Ora si gioca la <b>${esc(seaName())}</b>: a ogni nuova stagione l’Elo riparte da ${S.ladder_start_elo || 1000} per tutti. ` : ''}Hai un Elo per formato (Advanced ed Edison) e il tuo rango è la fascia in cui si trova: ${RANKS.map((r, i) => `<b>${r[0]}</b>${i ? ' da ' + B[i] : ''}`).join(' › ')}. Sali e scendi solo con l’Elo.</p>
     <h2 class="sec">⚔️ Sfide</h2><p style="margin:0">Scegli tu l’avversario oppure premi <b>Trova avversario</b>. Giocate <b>al meglio di 3</b>: uno inserisce il risultato e l’altro lo conferma. Se non siete d’accordo decide un amministratore. La sfida muove l’Elo di <b>entrambi</b>.${S.ladder_reward_enabled ? ` Ogni vittoria vale anche <b>${S.ladder_reward_bc || 0} BC</b>.` : ''}</p>
-    <h2 class="sec">🏁 RUN</h2><p style="margin:0">È il tuo registro dei tornei nei negozi. Registri il torneo di oggi (non si possono segnare date passate) e ogni partita BO3: il tuo deck, l’avversario e il suo deck, il dado, il risultato e le note (le vedi solo tu). Ogni partita RUN muove <b>solo il tuo Elo</b>, mai quello dell’avversario. Chiunque può segnalare un risultato sospetto: lo staff può annullarlo e l’Elo si ricalcola.</p>
+    <h2 class="sec">🏁 RUN</h2><p style="margin:0">È il tuo registro dei tornei nei negozi. Registri il torneo di oggi (non si possono segnare date passate) e ogni partita BO3: il tuo deck, l’avversario e il suo deck, il dado, il risultato e le note (le vedi solo tu). Ogni partita RUN muove <b>solo il tuo Elo</b>, mai quello dell’avversario. Chiunque può segnalare un risultato sospetto: lo staff può annullarlo e l’Elo si ricalcola. I <b>tornei settimanali</b> dei negozi sono nella RUN: iscriviti alla prossima data, guarda quanti ci saranno e, il giorno del torneo, registra i risultati da lì.</p>
     <h2 class="sec">🏆 Premi</h2><p style="margin:0">Giocando sblocchi <b>badge</b>: mettine uno in vetrina come <b>titolo</b> sotto il nome e uno come <b>cornice</b> dell’avatar. Gli <b>obiettivi stagionali</b> danno BC. A fine stagione i primi entrano nell’<b>Albo d’oro</b> con BC e badge permanenti, e lo staff può mettere in palio premi fisici.</p>
     <h2 class="sec">🎲 Scommesse</h2><p style="margin:0">Punta i tuoi BC su chi vincerà una sfida degli altri, finché non c’è un risultato. Se indovini incassi puntata × quota; con un pareggio o una sfida annullata la puntata torna indietro.</p>
     <h2 class="sec">🪙 BC</h2><p style="margin:0">I Black Credits sono solo virtuali: non si comprano e non si convertono in denaro.</p>
@@ -687,13 +733,14 @@ async function route() {
   npClose();
   const parts = location.hash.replace(/^#\/?/, '').split('/'), t = parts[0] || 'classifica', k = V[t] ? t : 'classifica', my = ++routing;
   document.querySelectorAll('.tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.t === (k === 'albo' ? 'classifica' : k)));
-  try { await V[k](); if (k === 'run' && parts[1] === 't' && parts[2] && my === routing) { history.replaceState(null, '', '#/run'); rtSheet(parts[2]); } } catch (e) { if (my === routing) $app.innerHTML = top('Vertex', 'Duel League') + `<div class="empty" style="margin-top:20px"><b>Qualcosa è andato storto</b>${esc(e.message)}</div>`; }
+  try { await V[k](); if (k === 'run' && parts[2] && my === routing && (parts[1] === 't' || parts[1] === 'w')) { history.replaceState(null, '', '#/run'); (parts[1] === 't' ? rtSheet : wkSheet)(parts[2]); } } catch (e) { if (my === routing) $app.innerHTML = top('Vertex', 'Duel League') + `<div class="empty" style="margin-top:20px"><b>Qualcosa è andato storto</b>${esc(e.message)}</div>`; }
 }
 document.addEventListener('click', e => {
   const t = e.target;
   const pl = t.closest('[data-pl]'); if (pl) { playerSheet(pl.dataset.pl); return; }
   const rt = t.closest('[data-rt]'); if (rt) { rtSheet(rt.dataset.rt); return; }
   const bg = t.closest('[data-bg]'); if (bg) { badgeSheet(bg.dataset.bg); return; }
+  const wk = t.closest('[data-wk]'); if (wk && !t.closest('[data-a]')) { wkSheet(wk.dataset.wk); return; }
   const nw = t.closest('[data-new]'); if (nw) { e.preventDefault(); document.querySelectorAll('.sh').forEach(s => s.remove()); newChallenge(nw.dataset.op); return; }
   const fb = t.closest('[data-fmt]'); if (fb) { fmt = fb.dataset.fmt; set('tp.fmt', fmt); route(); return; }
   const bt = t.closest('[data-bet]'); if (bt) { betSheet(bt); return; }
@@ -708,7 +755,10 @@ document.addEventListener('click', e => {
       toast(d == null ? 'Risultato confermato.' : `Risultato confermato: ${d > 0 ? '+' : ''}${d} Elo.`); }),
     join: () => busy(a, async () => { await rpc('ladder_join', { p_format: a.dataset.f }); toast('Benvenuto nella Ladder ' + a.dataset.f + ': sei Sentinella!'); await route(); }),
     find: () => findSheet(a.dataset.f),
-    rtnew: newTournament, rmadd: () => matchSheet(a.dataset.t), rtplace: () => placeSheet(a.dataset.t),
+    wkjoin: () => busy(a, async () => { const inSh = !!a.closest('.sh'); const r = await rpc('run_weekly_join', { p_weekly: a.dataset.w }); document.querySelectorAll('.sh').forEach(x => x.remove()); toast(`Iscritto! Siete in ${r.signups} per ${wDay(r.play_on).toLowerCase()}.`); await route(); if (inSh) wkSheet(a.dataset.w); }),
+    wkleave: () => { if (confirm('Ritirarti da questo torneo?')) busy(a, async () => { const inSh = !!a.closest('.sh'); await rpc('run_weekly_leave', { p_weekly: a.dataset.w }); document.querySelectorAll('.sh').forEach(x => x.remove()); toast('Iscrizione ritirata.'); await route(); if (inSh) wkSheet(a.dataset.w); }); },
+    wkrun: () => { document.querySelectorAll('.sh').forEach(x => x.remove()); newTournament(a.dataset.w); }, wkshare: () => wkShare(a.dataset.w),
+    rtnew: () => newTournament(), rmadd: () => matchSheet(a.dataset.t), rtplace: () => placeSheet(a.dataset.t),
     rmdel: () => { if (confirm('Togliere questa partita? Il tuo Elo verrà ricalcolato.')) busy(a, async () => { const r = await rpc('run_match_remove', { p_id: a.dataset.m2 }); toast('Partita tolta: ora hai ' + r.elo + ' Elo.'); document.querySelectorAll('.sh').forEach(x => x.remove()); await route(); }); },
     rtrep: () => runReport(a.dataset.t, null), rmrep: () => runReport(null, a.dataset.m2),
     claim: () => busy(a, async () => { const r = await rpc('vx_objective_claim', { p_id: a.dataset.o }); wallet = r.balance; toast(r.amount ? `+${num(r.amount)} BC riscossi!${r.all_done ? ' Badge Completista sbloccato 📜' : ''}` : 'Obiettivo completato!'); await route(); }),
