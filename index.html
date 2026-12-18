@@ -3,19 +3,20 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VERTEX Duel League</title>
 <meta name="theme-color" content="#04050c">
-<meta name="description" content="La Ladder della community Yu-Gi-Oh! di Bologna: sfida gli altri duellanti, scala la classifica Elo e scommetti i tuoi BC sulle sfide.">
+<meta name="description" content="La Ladder della community Yu-Gi-Oh! di Bologna: sfida gli altri duellanti, registra i tuoi tornei nella RUN, scala la classifica Elo e sblocca badge e premi.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="VERTEX Duel League"><meta property="og:locale" content="it_IT">
-<meta property="og:title" content="VERTEX Duel League — by Il Tempio Dei Duelli"><meta property="og:description" content="La Ladder a ranghi Yu-Gi-Oh! di Bologna: sfida, scala i ranghi, scommetti sulle sfide.">
+<meta property="og:title" content="VERTEX Duel League — by Il Tempio Dei Duelli"><meta property="og:description" content="La Ladder Yu-Gi-Oh! di Bologna: sfide, tornei RUN, classifica Elo a ranghi, badge e premi.">
 <meta property="og:image" content="https://marcocuccovillo-cpu.github.io/Iltempiodeiduelli/og-tempio.jpg?v=4">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=4" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vertex.css?v=2">
+<link rel="stylesheet" href="vertex.css?v=3">
 </head><body>
 <div class="wrap" id="app"><div class="boot"><div class="core"><i></i><i></i><img class="logo" src="vertex-logo.svg?v=1" alt=""></div><b>VERTEX</b><small>Sincronizzazione</small><span class="bar2"><i></i></span></div></div>
 <div class="tabs" id="tabs" hidden><nav aria-label="Sezioni">
  <a href="#/classifica" data-t="classifica"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V11h4v9M10 20V5h4v15M16 20v-7h4v7M2 20h20"/></svg></i>Classifica</a>
  <a href="#/sfide" data-t="sfide"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4l9.5 9.5M4 4h4.5L19 14.5M4 4v4.5L14.5 19M14 17l3-3M17 20l3-3M15.5 15.5 20 20"/></svg></i>Sfide<b id="todoN" hidden></b></a>
+ <a href="#/run" data-t="run"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 21V3.5M5 4h12l-2.5 4L17 12H5"/><path d="M9 19.5h10M16 17l3 2.5-3 2.5"/></svg></i>RUN</a>
  <a href="#/scommesse" data-t="scommesse"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/><circle cx="12" cy="7" r=".6"/><circle cx="7.5" cy="13.5" r=".6"/><circle cx="16.5" cy="13.5" r=".6"/></svg></i>Scommesse</a>
  <a href="#/profilo" data-t="profilo"><i aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></i>Profilo</a>
 </nav></div>
@@ -29,9 +30,9 @@
 const SUPABASE_URL = 'https://ceujhsmdvbcoszehbhxp.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNldWpoc21kdmJjb3N6ZWhiaHhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI0MDk4OTMsImV4cCI6MjEwNzk4NTg5M30.b9qzjnHZQJTbZCVY-3xPrQPQd_HdqKqKJALZFlrNUj4';
 const FORMATS = ['Advanced', 'Edison'];
-const KIND = { initial_bonus: 'Bonus di benvenuto', ladder_reward: 'Vittoria in Ladder', bet_stake: 'Scommessa piazzata', bet_payout: 'Scommessa vinta', bet_refund: 'Puntata restituita', bet_reversal: 'Scommessa ricalcolata', admin_adjustment: 'Rettifica', onboarding_bonus: 'Primi passi', invite_reward: 'Premio invito', invite_bonus: 'Bonus invito' };
+const KIND = { initial_bonus: 'Bonus di benvenuto', ladder_reward: 'Vittoria in Ladder', bet_stake: 'Scommessa piazzata', bet_payout: 'Scommessa vinta', bet_refund: 'Puntata restituita', bet_reversal: 'Scommessa ricalcolata', admin_adjustment: 'Rettifica', onboarding_bonus: 'Primi passi', invite_reward: 'Premio invito', invite_bonus: 'Bonus invito', vx_reward: 'Premio VERTEX' };
 const $app = document.getElementById('app'), $tabs = document.getElementById('tabs'), $toast = document.getElementById('toast');
-let sb, me = null, wallet = 0, S = {}, SEA = null, P = new Map(), RS = [], LOG = new Map(), MY = [], tt, fmt = (() => { try { return localStorage.getItem('tp.fmt') || 'Advanced'; } catch (e) { return 'Advanced'; } })();
+let sb, me = null, wallet = 0, S = {}, SEA = null, P = new Map(), RS = [], SC = new Map(), BD = null, MY = [], tt, fmt = (() => { try { return localStorage.getItem('tp.fmt') || 'Advanced'; } catch (e) { return 'Advanced'; } })();
 
 /* ---------- utilità ---------- */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -45,8 +46,9 @@ const HUES = [262, 330, 200, 160, 28, 12, 290, 220];
 /* grado del duellante: nel formato indicato (o quello aperto), altrimenti il più alto che ha */
 const rkOf = (id, f) => rk(id, f || fmt) || RS.filter(r => r.user_id === id).sort((a, b) => b.tier - a.tier)[0];
 const RING = Array.from({ length: 6 }, (_, i) => { const a0 = (-90 + i * 60 + 4) * Math.PI / 180, a1 = (-90 + (i + 1) * 60 - 4) * Math.PI / 180, P2 = a => `${(50 + 46 * Math.cos(a)).toFixed(2)} ${(50 + 46 * Math.sin(a)).toFixed(2)}`; return `M${P2(a0)}A46 46 0 0 1 ${P2(a1)}`; });
-const av = (id, cls = '', f) => { const r = rkOf(id, f), a = avCore(id, cls); if (!r) return `<span class="avr none ${cls}" aria-hidden="true">${a}</span>`;
-  return `<span class="avr ${cls} t${r.tier}" style="--rc:${RANKS[r.tier - 1][1]}" title="${rname(r.tier)}" aria-hidden="true"><svg class="ring" viewBox="0 0 100 100">${RING.map((d, i) => `<path d="${d}" class="${i < r.tier ? 'on' : ''}"/>`).join('')}</svg>${a}<i class="avt">${ROMAN[r.tier - 1]}</i></span>`; };
+const frame = id => { const s = SC.get(id); return s && s.frame_tier ? ' fr-' + s.frame_tier : ''; };
+const av = (id, cls = '', f) => { const r = rkOf(id, f), a = avCore(id, cls), fr = frame(id); if (!r) return `<span class="avr none ${cls}${fr}" aria-hidden="true">${a}</span>`;
+  return `<span class="avr ${cls} t${r.tier}${fr}" style="--rc:${RANKS[r.tier - 1][1]}" title="${rname(r.tier)}" aria-hidden="true"><svg class="ring" viewBox="0 0 100 100">${RING.map((d, i) => `<path d="${d}" class="${i < r.tier ? 'on' : ''}"/>`).join('')}</svg>${a}<i class="avt">${ROMAN[r.tier - 1]}</i></span>`; };
 const avCore = (id, cls = '') => { const p = P.get(id) || {}, n = p.nickname || '?', h = HUES[[...String(id)].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length];
   return `<span class="av ${cls}" style="background:linear-gradient(135deg,hsl(${h} 70% 55%),hsl(${(h + 40) % 360} 65% 38%))" aria-hidden="true">${p.avatar_img ? `<img src="${esc(p.avatar_img)}" alt="" loading="lazy">` : esc((p.avatar && p.avatar.length <= 2 ? p.avatar : n[0]).toUpperCase())}</span>`; };
 async function q(b) { const { data, error } = await b; if (error) throw new Error(error.message); return data; }
@@ -101,9 +103,9 @@ async function loadLadder() {
   const [rs, my, lg] = await Promise.all([
     q(sb.from('ladder_rank_standings_v').select('*')),
     q(sb.from('ladder_matches').select('*').or(`challenger_id.eq.${me.id},opponent_id.eq.${me.id}`).order('created_at', { ascending: false }).limit(60)),
-    q(sb.from('ladder_rank_log').select('match_id,event,tier_after,points_before,points_after,streak_after,reverted').eq('user_id', me.id).order('id', { ascending: false }).limit(80))
+    q(sb.from('vx_showcase_v').select('*')).catch(() => [])
   ]);
-  RS = rs; MY = my; LOG = new Map(lg.map(l => [l.match_id, l])); paintTodo(); loadUnread();
+  RS = rs; MY = my; SC = new Map(lg.map(x => [x.user_id, x])); paintTodo(); loadUnread();
 }
 const isOpen = m => ['pending', 'accepted', 'reported', 'disputed'].includes(m.status);
 const needsMe = m => (m.status === 'pending' && m.opponent_id === me.id) || m.status === 'accepted' || (m.status === 'reported' && m.reported_by !== me.id);
@@ -112,21 +114,30 @@ const rk = (id, f) => RS.find(r => r.user_id === id && r.format === f);
 /* ranghi: nome, colori dello stemma */
 const RANKS = [['Sentinella', '#ff9f5a', '#3a1806'], ['Paladino', '#b9c8e6', '#162034'], ['Templare', '#ffd84a', '#3a2c04'], ['Sovrano', '#3dffa8', '#05311e'], ['Titano', '#a98bff', '#1d1150'], ['Vertex', '#ff4fd8', '#3d0a33']];
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
-const NEED = () => S.ladder_rank_wins || 3, DEM = () => S.ladder_rank_demote || 3;
+/* Elo visibile: il rango è la fascia di Elo; la barra mostra quanto manca al rango successivo */
+const band = r => { const lo = r.tier_min || 0, hi = r.next_elo;
+  if (!hi) return `<div class="eloband"><div class="tr"><i style="width:100%"></i></div><div class="lb"><span>Il rango più alto: difendilo!</span><span>picco <b>${r.peak_elo}</b></span></div></div>`;
+  const p = Math.max(3, Math.min(100, Math.round((r.elo - lo) / (hi - lo) * 100)));
+  return `<div class="eloband"><div class="tr"><i style="width:${p}%"></i></div><div class="lb"><span>Mancano <b>${hi - r.elo}</b> punti per ${rname(r.tier + 1)}</span><span>picco <b>${r.peak_elo}</b></span></div></div>`; };
+const dlt = d => d == null ? '' : `<span class="dl ${d >= 0 ? 'up' : 'dn'}">${d > 0 ? '+' : ''}${d}</span>`;
+const BANDS = () => [0, S.ladder_band_2 || 1100, S.ladder_band_3 || 1200, S.ladder_band_4 || 1300, S.ladder_band_5 || 1450, S.ladder_band_6 || 1600];
+/* badge: medaglia esagonale; titolo sotto il nome; cornice dell'avatar */
+const TC = { bronze: '#ff9f5a', silver: '#dfe7f5', gold: '#ffd84a', diamond: '#3ef0ff', mythic: '#ff4fd8', crown: '#ffd84a' };
+const medal = (tier, icon, cls = '') => `<span class="md ${tier} ${cls}" aria-hidden="true">${tier === 'crown' ? '<span class="rays"></span>' : ''}<i>${esc(icon)}</i><u></u></span>`;
+const ttl = id => { const s = SC.get(id); return s && s.title ? `<span class="ttlc ${s.title_tier}" style="--tc:${TC[s.title_tier]}">${esc(s.title_icon)} ${esc(s.title)}</span>` : ''; };
+const romeDay = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Rome' }).format(d);
+const dayIt = s => new Date(s + 'T12:00:00Z').toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' });
+/* un torneo RUN accetta partite fino alle 6:00 (ora italiana) del giorno dopo */
+const runOpen = t => { if (t.status !== 'active') return false; const today = romeDay(), y = romeDay(new Date(Date.now() - 864e5));
+  const h = +new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', hour: '2-digit', hour12: false }).format(new Date()) % 24;
+  return t.played_on === today || (t.played_on === y && h < 6); };
 const rname = t => RANKS[t - 1][0];
 function emb(t, sz = 34) {
   const [, c1, c2] = RANKS[t - 1], marks = t === 6 ? `<path d="M20 11 29 30H11z" fill="${c1}"/><path d="M20 11v13M11 30l9-6 9 6" stroke="#fff" stroke-width="1.6" fill="none" opacity=".85"/><circle cx="20" cy="24" r="2.4" fill="#fff"/>`
     : Array.from({ length: t }, (_, i) => { const y = 30 - i * 4.6 + (t - 1) * 2.3; return `<path d="M12.5 ${y}l7.5-4.6 7.5 4.6" fill="none" stroke="${i === t - 1 ? '#fff' : c1}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`; }).join('');
   return `<svg class="emb" style="--rc:${c1}" width="${sz}" height="${Math.round(sz * 1.15)}" viewBox="0 0 40 46" aria-hidden="true"><defs><linearGradient id="rg${t}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="#03050b"/></linearGradient></defs><path d="M20 2 37 11.5v23L20 44 3 34.5v-23z" fill="url(#rg${t})" stroke="${c1}" stroke-width="2"/><path d="M20 7 32.5 14v18L20 39 7.5 32V14z" fill="none" stroke="${c1}" stroke-opacity=".3" stroke-width="1"/>${marks}</svg>`;
 }
-const pips = (n, cls = '') => `<span class="pips ${cls}" aria-label="${n} vittorie su ${NEED()}">${Array.from({ length: NEED() }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
 const rkTag = r => r ? `<span class="rkt" style="--rc:${RANKS[r.tier - 1][1]}">${emb(r.tier, 16)}${rname(r.tier)}</span>` : '<span class="mute small">non iscritto</span>';
-const promoReady = r => r && r.tier < 6 && r.points >= NEED();
-const promoOpen = f => MY.find(m => m.promo && m.format === f && m.challenger_id === me.id && isOpen(m));
-/* cosa è successo al mio rango in un match chiuso */
-function rkEvent(m) { const l = LOG.get(m.id); if (!l || l.reverted) return '';
-  const t = { win: '+1 vittoria', loss: l.points_before > l.points_after ? '−1 vittoria' : l.streak_after + 'ª sconfitta di fila', draw: 'rango invariato', nocount: 'non conta per il rango', promo: '⬆ ' + rname(l.tier_after), promo_fail: 'promozione mancata', demote: '⬇ ' + rname(l.tier_after) }[l.event] || '';
-  return t ? `<span class="rke ${l.event}">${t}</span>` : ''; }
 const bcPill = () => `<a class="bc" href="#/profilo" aria-label="Saldo ${num(wallet)} BC"><i>BC</i>${num(wallet)}</a>`;
 let unread = 0;
 const bell = () => `<button class="bell" data-a="notifs" aria-label="Notifiche${unread ? ', ' + unread + ' da leggere' : ''}">🔔${unread ? `<b>${unread > 9 ? '9+' : unread}</b>` : ''}</button>`;
@@ -139,57 +150,70 @@ async function vClassifica() {
   const rows = RS.filter(r => r.format === fmt).sort((a, b) => a.position - b.position);
   const mine = rk(me.id, fmt);
   const groups = [6, 5, 4, 3, 2, 1].map(t => [t, rows.filter(r => r.tier === t)]).filter(g => g[1].length);
-  const recent = await q(sb.from('ladder_matches').select('id,challenger_id,opponent_id,format,reported_result,reported_score,promo,closed_at').eq('status', 'closed').eq('format', fmt).gte('closed_at', SEASON()).order('closed_at', { ascending: false }).limit(8));
+  const [recent, prz] = await Promise.all([
+    q(sb.from('ladder_matches').select('id,challenger_id,opponent_id,format,reported_result,reported_score,closed_at').eq('status', 'closed').eq('format', fmt).gte('closed_at', SEASON()).order('closed_at', { ascending: false }).limit(8)),
+    q(sb.from('vx_prizes').select('*').eq('active', true).order('sort')).catch(() => [])]);
   $app.innerHTML = top('Vertex', 'Duel League') + `
-    <h1 class="pg">Classifica <em>a ranghi</em></h1>${seaBanner()}
+    <h1 class="pg">Classifica <em>Elo</em></h1>${seaBanner()}
     <div class="seg" role="group" aria-label="Formato">${FORMATS.map(f => `<button data-fmt="${f}" aria-pressed="${f === fmt}">${f}</button>`).join('')}</div>
     ${mine ? myRankCard(mine) : joinCard(fmt)}
-    <div class="ladder">${groups.length ? groups.map(([t, l]) => `<h2 class="sec rkh" style="--rc:${RANKS[t - 1][1]}">${emb(t, 24)}<span>${rname(t)}</span><small>${l.length} ${l.length === 1 ? 'duellante' : 'duellanti'}</small></h2>
-      <div class="lst">${l.map(r => `<button class="li${r.user_id === me.id ? ' me' : ''}" data-pl="${r.user_id}"><span class="rk">${r.position}</span>${av(r.user_id)}<span class="g"><b>${esc(r.nickname)}</b><span class="wdl"><span class="w">${r.wins}V</span> · ${r.draws}P · <span class="l">${r.losses}S</span></span></span>${t < 6 ? pips(r.points) : '<span class="crown" aria-hidden="true">✦</span>'}</button>`).join('')}</div>`).join('')
+    <div class="row two" style="margin-top:12px"><a class="btn gold" href="#/run">🏁 Registra un torneo</a><a class="btn" href="#/albo">🏆 Albo d’oro</a></div>
+    <div class="ladder">${groups.length ? groups.map(([t, l]) => `<h2 class="sec rkh" style="--rc:${RANKS[t - 1][1]}">${emb(t, 24)}<span>${rname(t)}</span><small>${t > 1 ? 'da ' + BANDS()[t - 1] + ' Elo · ' : ''}${l.length} ${l.length === 1 ? 'duellante' : 'duellanti'}</small></h2>
+      <div class="lst">${l.map(r => `<button class="li${r.user_id === me.id ? ' me' : ''}" data-pl="${r.user_id}"><span class="rk">${r.position}</span>${av(r.user_id)}<span class="g"><b>${esc(r.nickname)}</b>${ttl(r.user_id)}<small style="display:block">⚔️ ${r.wins}-${r.draws}-${r.losses} · 🏁 ${r.run_wins}-${r.run_draws}-${r.run_losses}</small></span><span class="elo">${r.elo}<small>ELO</small></span></button>`).join('')}</div>`).join('')
       : `<div class="empty" style="margin-top:16px"><b>Nessun iscritto in ${esc(fmt)}</b>Iscriviti tu per primo e invita i tuoi amici.</div>`}</div>
+    ${prizesCard(prz)}
     ${inviteCard()}
-    ${recent.length ? `<h2 class="sec">Ultimi risultati</h2><div class="lst">${recent.map(resRow).join('')}</div>` : ''}`;
+    ${recent.length ? `<h2 class="sec">Ultime sfide</h2><div class="lst">${recent.map(resRow).join('')}</div>` : ''}`;
 }
 function joinCard(f) {
   return `<div class="card join"><div class="ranks" aria-hidden="true">${[1, 2, 3, 4, 5, 6].map(t => emb(t, 30)).join('')}</div>
-    <b>Entra nella Ladder ${esc(f)}</b><p class="mute small">Si parte da <b>Sentinella</b>. Ogni ${NEED()} vittorie sblocchi la sfida di promozione contro un duellante del tuo rango: vincila e sali, fino a <b>Vertex</b>.</p>
+    <b>Entra nella Ladder ${esc(f)}</b><p class="mute small">Si parte da <b>Sentinella</b> con ${S.ladder_start_elo || 1000} Elo. Sfide e tornei RUN muovono il tuo Elo: ${RANKS.slice(1).map((r, i) => `${r[0]} da ${BANDS()[i + 1]}`).join(', ')}.</p>
     <button class="btn gold full" data-a="join" data-f="${esc(f)}">Iscriviti alla Ladder ${esc(f)}</button></div>`;
 }
 function myRankCard(r) {
-  const t = r.tier, ready = promoReady(r), warn = r.points === 0 && r.loss_streak > 0 && t > 1;
-  return `<div class="card myrk" style="--rc:${RANKS[t - 1][1]}">${emb(t, 54)}<div style="flex:1;min-width:0"><small class="mute">Il tuo rango · ${r.position}º in ${esc(r.format)}</small><b class="rn">${rname(t)}</b>
-    ${t < 6 ? `<div class="prog">${pips(r.points, 'lg')}<span class="mute small">${ready ? 'Promozione sbloccata!' : `${r.points}/${NEED()} vittorie per tentare la promozione a ${rname(t + 1)}`}</span></div>` : '<div class="mute small">Il rango più alto: difendilo!</div>'}
-    ${warn ? `<div class="warn">⚠️ ${r.loss_streak} ${r.loss_streak === 1 ? 'sconfitta' : 'sconfitte'} di fila: alla ${DEM()}ª scendi a ${rname(t - 1)}</div>` : ''}</div></div>
-    ${ready ? promoCard(r) : ''}`;
+  const t = r.tier;
+  return `<div class="card myrk" style="--rc:${RANKS[t - 1][1]}">${emb(t, 54)}<div style="flex:1;min-width:0"><small class="mute">Il tuo rango · ${r.position}º in ${esc(r.format)}</small>
+    <div style="display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap"><b class="rn">${rname(t)}</b><span class="big-elo">${r.elo}<small>ELO</small></span></div>
+    ${band(r)}<div class="mute small" style="margin-top:6px">⚔️ Sfide ${r.wins}V ${r.draws}P ${r.losses}S · 🏁 RUN ${r.run_wins}V ${r.run_draws}P ${r.run_losses}S in ${r.run_tournaments} ${r.run_tournaments === 1 ? 'torneo' : 'tornei'}</div></div></div>`;
 }
-function promoCard(r) {
-  if (promoOpen(r.format)) return `<div class="card promo"><b>⭐ Sfida di promozione in corso</b><p class="mute small">Hai già lanciato la sfida per salire a ${rname(r.tier + 1)}: la trovi in Sfide.</p></div>`;
-  return `<div class="card promo"><b>⭐ Sfida di promozione a ${rname(r.tier + 1)}</b><p class="mute small">Affronta un duellante ${rname(r.tier)}: se vinci sali di rango, se perdi torni a ${NEED() - 1} vittorie.</p>
-    <div class="row"><button class="btn gold" data-a="find" data-f="${esc(r.format)}" data-promo="1">🎯 Trova avversario</button><button class="btn" data-a="promopick" data-f="${esc(r.format)}">Scegli tu</button></div></div>`;
+const PK = { top: 'Classifica', objective: 'Obiettivi', raffle: 'Estrazione', other: 'Premio' };
+const prRow = p => `<div class="prz"><span class="ic" aria-hidden="true">${esc(p.icon)}</span><div class="g"><b>${esc(p.title)}</b>${p.description ? `<small>${esc(p.description)}</small>` : ''}${p.winner_id ? `<small style="color:var(--good)">🏅 Vinto da ${esc(nick(p.winner_id))}${p.delivered_at ? ' · consegnato' : ''}</small>` : ''}</div><span class="chip gold">${PK[p.kind] || ''}</span></div>`;
+function prizesCard(prz) {
+  const bc = [S.season_prize_1, S.season_prize_2, S.season_prize_3, S.season_prize_top10].map(x => x || 0);
+  if (!bc.some(x => x > 0) && !prz.length) return '';
+  return `<div class="card prizes" style="margin-top:16px"><b>🏆 In palio ${SEA ? 'nella ' + esc(seaName()) : 'questa stagione'}</b>
+    <p class="mute small" style="margin:4px 0 0">A fine stagione i primi di ogni formato entrano nell’Albo d’oro e ricevono BC e un badge che resta per sempre.</p>
+    ${bc.some(x => x > 0) ? `<div class="bcp">${[['1º', bc[0]], ['2º', bc[1]], ['3º', bc[2]], ['4º–10º', bc[3]]].map(([l, v]) => `<div><b>${num(v)}</b><small>${l} · BC</small></div>`).join('')}</div>` : ''}
+    ${prz.length ? `<div style="margin-top:8px">${prz.map(prRow).join('')}</div>` : ''}</div>`;
 }
 function inviteCard() {
   return `<div class="card invite"><span class="wa" aria-hidden="true">📲</span><div style="flex:1"><b>Porta un amico nella Ladder</b><small class="mute">Mandagli l’invito su WhatsApp${S.invite_enabled !== 0 ? `: ${num(S.invite_bonus_bc || 100)} BC per lui e ${num(S.invite_reward_bc || 200)} per te al suo primo match` : ''}.</small></div><button class="btn good sm" data-a="invite">Invita</button></div>`;
 }
 function resRow(m) {
   const cw = m.reported_result === 'challenger', dr = m.reported_result === 'draw', w = cw ? m.challenger_id : m.opponent_id, l = cw ? m.opponent_id : m.challenger_id;
-  return `<div class="res">${av(w, '', m.format)}<div class="g"><b>${dr ? `${esc(nick(m.challenger_id))} e ${esc(nick(m.opponent_id))}` : `${esc(nick(w))} <span class="mute">batte</span> ${esc(nick(l))}`}</b><small>${dr ? 'Pareggio' : (cw ? m.reported_score : m.reported_score.split('-').reverse().join('-'))} · ${esc(m.format)} · ${ago(m.closed_at)}</small></div>${m.promo ? '<span class="chip gold">Promozione</span>' : ''}</div>`;
+  return `<div class="res">${av(w, '', m.format)}<div class="g"><b>${dr ? `${esc(nick(m.challenger_id))} e ${esc(nick(m.opponent_id))}` : `${esc(nick(w))} <span class="mute">batte</span> ${esc(nick(l))}`}</b><small>${dr ? 'Pareggio' : (cw ? m.reported_score : m.reported_score.split('-').reverse().join('-'))} · ${esc(m.format)} · ${ago(m.closed_at)}</small></div></div>`;
 }
 
 /* scheda di un giocatore */
 async function playerSheet(id) {
   const p = P.get(id); if (!p) return;
-  const hist = await q(sb.from('ladder_matches').select('*').or(`challenger_id.eq.${id},opponent_id.eq.${id}`).eq('status', 'closed').gte('closed_at', SEASON()).order('closed_at', { ascending: false }).limit(10));
+  const [hist, aw, rt] = await Promise.all([
+    q(sb.from('ladder_matches').select('*').or(`challenger_id.eq.${id},opponent_id.eq.${id}`).eq('status', 'closed').gte('closed_at', SEASON()).order('closed_at', { ascending: false }).limit(8)),
+    q(sb.from('vx_awards_v').select('*').eq('user_id', id).order('awarded_at', { ascending: false })).catch(() => []),
+    q(sb.from('run_tournaments').select('*').eq('user_id', id).eq('status', 'active').gte('created_at', SEASON()).order('created_at', { ascending: false }).limit(5)).catch(() => [])]);
   const open = MY.find(m => isOpen(m) && (m.challenger_id === id || m.opponent_id === id));
-  sheet(`<div style="display:flex;align-items:center;gap:14px">${av(id, 'lg')}<div><h3>${esc(p.nickname)}</h3>${p.role !== 'user' ? `<span class="chip vio">${{ organizer: 'Organizzatore', moderator: 'Moderatore', admin: 'Amministratore' }[p.role] || ''}</span>` : ''}</div></div>
-    ${SEA ? `<h2 class="sec">${esc(seaName())}</h2>` : ''}<div class="stats">${FORMATS.map(f => { const s = rk(id, f); return `<div class="stat rks"><small>${f}</small>${s ? `<b>${emb(s.tier, 26)}${rname(s.tier)}</b>${s.tier < 6 ? pips(s.points) : ''}<em>${s.position}º · ${s.wins}V ${s.draws}P ${s.losses}S</em>` : '<b>—</b><em>non iscritto</em>'}</div>`; }).join('')}</div>
-    <h2 class="sec">Ultime partite</h2>${hist.length ? `<div class="lst">${hist.map(m => myRes(m, id)).join('')}</div>` : '<div class="empty">Nessuna partita conclusa.</div>'}
+  sheet(`<div style="display:flex;align-items:center;gap:14px">${av(id, 'lg')}<div style="min-width:0"><h3>${esc(p.nickname)}</h3>${ttl(id)}${p.role !== 'user' ? `<div><span class="chip vio">${{ organizer: 'Organizzatore', moderator: 'Moderatore', admin: 'Amministratore' }[p.role] || ''}</span></div>` : ''}</div></div>
+    ${SEA ? `<h2 class="sec">${esc(seaName())}</h2>` : ''}<div class="stats">${FORMATS.map(f => { const s = rk(id, f); return `<div class="stat rks"><small>${f}</small>${s ? `<b>${emb(s.tier, 26)}${rname(s.tier)}</b><em>${s.elo} Elo · ${s.position}º</em><em>⚔️ ${s.wins}-${s.draws}-${s.losses} · 🏁 ${s.run_wins}-${s.run_draws}-${s.run_losses}</em>` : '<b>—</b><em>non iscritto</em>'}</div>`; }).join('')}</div>
+    ${aw.length ? `<h2 class="sec">Badge <span>${aw.length}</span></h2><div class="bdgrow">${aw.slice(0, 16).map(a => `<span title="${esc(a.label)}">${medal(a.tier, a.icon, 'sm')}</span>`).join('')}</div>` : ''}
+    ${rt.length ? `<h2 class="sec">Tornei RUN</h2><div class="lst">${rt.map(t => `<button class="res" data-rt="${t.id}" style="width:100%;text-align:left;background:none;border-left:0;border-right:0;border-bottom:0;color:inherit;font:inherit;cursor:pointer"><div class="g"><b>${esc(t.store)}</b><small>${dayIt(t.played_on)} · ${esc(t.format)} · ${esc(t.deck)}${t.placement ? ` · ${t.placement}º` : ''}</small></div><em class="mute">›</em></button>`).join('')}</div>` : ''}
+    <h2 class="sec">Ultime sfide</h2>${hist.length ? `<div class="lst">${hist.map(m => myRes(m, id)).join('')}</div>` : '<div class="empty">Nessuna sfida conclusa.</div>'}
     <div class="row" style="margin-top:16px">${id === me.id ? '' : open ? '<span class="mute small" style="flex:1;align-self:center">Avete già una sfida aperta.</span>' : `<button class="btn gold" data-new="1" data-op="${id}">⚔️ Sfida ${esc(p.nickname)}</button>`}<button class="btn" data-close>Chiudi</button></div>`);
 }
 function myRes(m, who) {
   const iC = m.challenger_id === who, opp = iC ? m.opponent_id : m.challenger_id;
   const res = m.reported_result === 'draw' ? 'Pareggio' : (m.reported_result === 'challenger') === iC ? 'Vittoria' : 'Sconfitta';
   const sc = iC ? m.reported_score : (m.reported_score || '').split('-').reverse().join('-');
-  return `<div class="res">${av(opp, '', m.format)}<div class="g"><b>${res} con ${esc(nick(opp))}${m.promo ? ' <span class="chip gold">Promozione</span>' : ''}</b><small>${sc} · ${esc(m.format)} · ${ago(m.closed_at)}</small></div>${who === me.id ? rkEvent(m) : ''}</div>`;
+  return `<div class="res">${av(opp, '', m.format)}<div class="g"><b>${res} con ${esc(nick(opp))}</b><small>${sc} · ${esc(m.format)} · ${ago(m.closed_at)}</small></div>${dlt(iC ? m.elo_challenger_delta : m.elo_opponent_delta)}</div>`;
 }
 
 /* ---------- SFIDE ---------- */
@@ -197,8 +221,7 @@ async function vSfide() {
   await loadLadder();
   const todo = MY.filter(needsMe), wait = MY.filter(m => isOpen(m) && !needsMe(m)), past = MY.filter(m => m.status === 'closed' && m.closed_at >= SEASON()).slice(0, 15);
   $app.innerHTML = top('Sfide', 'Vertex Duel League') + `
-    <h1 class="pg">Le tue <em>sfide</em></h1><p class="lead">Giocate al meglio di 3, poi inserite il risultato: il rango si aggiorna quando l’avversario conferma.</p>
-    ${FORMATS.map(f => rk(me.id, f)).filter(promoReady).map(promoCard).join('')}
+    <h1 class="pg">Le tue <em>sfide</em></h1><p class="lead">Giocate al meglio di 3, poi inserite il risultato: l’Elo di entrambi si aggiorna quando l’avversario conferma.</p>
     <div class="row two"><button class="btn gold" data-a="find">🎯 Trova avversario</button><button class="btn" data-new="1">⚔️ Sfida un duellante</button></div>
     <h2 class="sec">Da fare <span>${todo.length || ''}</span></h2>${todo.length ? todo.map(mCard).join('') : '<div class="empty"><b>Niente da fare</b>Quando qualcuno ti sfida o c’è un risultato da confermare, lo trovi qui.</div>'}
     ${wait.length ? `<h2 class="sec">In attesa</h2>${wait.map(mCard).join('')}` : ''}
@@ -241,8 +264,8 @@ function newChallenge(pre, promo) {
       go.disabled = !mine;
       const l = RS.filter(r => r.format === f && r.user_id !== me.id && (!promo || (mine && r.tier === mine.tier)) && (!t || r.nickname.toLowerCase().includes(t))).sort((a, b) => a.nickname.localeCompare(b.nickname, 'it'));
       if (op && !l.some(r => r.user_id === op)) op = pre && l.some(r => r.user_id === pre) ? pre : null;
-      pl.innerHTML = l.length ? l.map(r => { const far = mine && Math.abs(r.tier - mine.tier) > (S.ladder_rank_gap ?? 1);
-        return `<button type="button" data-id="${r.user_id}" aria-pressed="${r.user_id === op}">${av(r.user_id)}<span style="flex:1;min-width:0"><b>${esc(r.nickname)}</b><br>${rkTag(r)}${far ? ' <small class="mute">· conta solo per l’Elo</small>' : ''}</span></button>`; }).join('')
+      pl.innerHTML = l.length ? l.map(r => { const far = false;
+        return `<button type="button" data-id="${r.user_id}" aria-pressed="${r.user_id === op}">${av(r.user_id)}<span style="flex:1;min-width:0"><b>${esc(r.nickname)}</b><br>${rkTag(r)} <small class="mute">· ${r.elo} Elo</small></span></button>`; }).join('')
         : `<p class="mute small">${promo ? 'Nessun duellante del tuo rango per ora.' : 'Nessun duellante iscritto in ' + esc(f) + '.'} <button type="button" class="lnk" data-a="invite">Invita un amico</button></p>`; };
     draw(); qi.oninput = draw;
     pl.onclick = e => { const b = e.target.closest('[data-id]'); if (b) { op = b.dataset.id; draw(); } };
@@ -342,26 +365,199 @@ function betSheet(btn) {
   });
 }
 
+/* ---------- RUN: il registro dei tornei ---------- */
+let RT = [], RMM = [], RFEED = [];
+const DECKS = ['Snake-Eye', 'Yubel', 'Tenpai Dragon', 'Labrynth', 'Fiendsmith', 'Branded', 'Ryzeal', 'Maliss', 'Blue-Eyes', 'Dark Magician', 'Kashtira', 'Purrely'];
+const uniq = a => [...new Set(a.filter(Boolean).map(s => s.trim()))].sort((x, y) => x.localeCompare(y, 'it'));
+const oppName = m => m.opp_user ? nick(m.opp_user) : m.opp_name;
+function rec(ms) { const a = ms.filter(m => m.status === 'active'); return { w: a.filter(m => m.result === 'win').length, l: a.filter(m => m.result === 'loss').length, d: a.filter(m => m.result === 'draw').length, e: a.reduce((s, m) => s + (m.elo_delta || 0), 0) }; }
+function rmRow(m, mine, open) {
+  const off = m.status !== 'active';
+  return `<div class="rm"${off ? ' style="opacity:.45;text-decoration:line-through"' : ''}><span class="rd">T${m.round}</span><div class="g"><b>vs ${esc(oppName(m))} <span class="mute">· ${esc(m.opp_deck)}</span></b>
+    <small>${esc(m.my_deck)}${m.die_won === true ? ' · 🎲 dado vinto' : m.die_won === false ? ' · 🎲 dado perso' : ''}${m.elo_delta != null && !off ? ` · ${m.elo_delta > 0 ? '+' : ''}${m.elo_delta} Elo` : ''}${off ? ' · annullata' : ''}</small>${mine && m.notes ? `<div class="note">📝 ${esc(m.notes)}</div>` : ''}</div>
+    <span class="sc ${m.result}">${m.score}</span>${mine && open && !off ? `<button class="x" data-a="rmdel" data-m2="${m.id}" aria-label="Togli questa partita">✕</button>` : ''}${!mine && !off ? `<button class="x" data-a="rmrep" data-m2="${m.id}" aria-label="Segnala questo risultato" title="Segnala">⚑</button>` : ''}</div>`;
+}
+function tCard(t, ms, mine) {
+  const r = rec(ms), open = mine && runOpen(t);
+  return `<div class="card runt"><div class="hd"><div class="g"><b>${esc(t.store)}</b><div class="mute small">${t.name ? esc(t.name) + ' · ' : ''}${dayIt(t.played_on)} · ${esc(t.format)} · ${esc(t.deck)}${t.placement ? ` · <b style="color:#ffd84a">${t.placement}º${t.players ? ' su ' + t.players : ''}</b>` : t.players ? ` · ${t.players} duellanti` : ''}</div>${mine ? '' : `<div class="small" style="margin-top:4px">${av(t.user_id, '', t.format)} <b>${esc(nick(t.user_id))}</b></div>`}</div>
+    <div class="rec">${r.w}-${r.l}-${r.d}<small>V-S-P</small>${mine ? `<div style="margin-top:4px">${dlt(r.e)}</div>` : ''}</div></div>
+    ${t.status === 'annulled' ? `<p class="small" style="color:var(--bad);margin:8px 0 0">Annullato dallo staff${t.annulled_reason ? ': ' + esc(t.annulled_reason) : ''}</p>` : ''}
+    <div class="rms">${ms.length ? ms.map(m => rmRow(m, mine, open)).join('') : '<p class="mute small" style="margin:0">Nessuna partita registrata.</p>'}</div>
+    ${open ? `<div class="row" style="margin-top:10px"><button class="btn gold" data-a="rmadd" data-t="${t.id}">＋ Partita</button><button class="btn sm" data-a="rtplace" data-t="${t.id}">🏅 Piazzamento</button></div>` : ''}
+    ${!mine && t.status === 'active' ? `<div class="row" style="margin-top:10px"><button class="btn sm" data-a="rtrep" data-t="${t.id}">⚑ Segnala il torneo</button></div>` : ''}</div>`;
+}
+async function vRun() {
+  await loadLadder();
+  const [mt, mm, feed, ob] = await Promise.all([
+    q(sb.from('run_tournaments').select('*').eq('user_id', me.id).gte('created_at', SEASON()).order('created_at', { ascending: false }).limit(40)),
+    q(sb.from('run_matches').select('*').eq('user_id', me.id).neq('status', 'removed').gte('created_at', SEASON()).order('round')),
+    q(sb.from('run_tournaments').select('*').eq('status', 'active').order('created_at', { ascending: false }).limit(25)),
+    rpc('vx_objectives_mine').catch(() => [])]);
+  RT = mt; RMM = mm; RFEED = feed;
+  const open = mt.filter(runOpen), past = mt.filter(t => !runOpen(t)), others = feed.filter(t => t.user_id !== me.id).slice(0, 12);
+  const of = t => mm.filter(m => m.tournament_id === t.id);
+  const tot = rec(mm);
+  $app.innerHTML = top('RUN', 'Registro dei tornei') + `
+    <h1 class="pg">Il tuo <em>registro</em></h1><p class="lead">Registra i tornei che giochi nei negozi e ogni partita al meglio di 3. Ogni partita muove <b>solo il tuo Elo</b>: la tua scalata è tua.</p>
+    <div class="stats"><div class="stat"><small>RUN in stagione</small><b>${tot.w}-${tot.l}-${tot.d}</b><em>V-S-P in ${mt.filter(t => t.status === "active").length} ${mt.filter(t => t.status === "active").length === 1 ? "torneo" : "tornei"}</em></div><div class="stat"><small>Elo dalla RUN</small><b>${dlt(tot.e) || '0'}</b><em>${FORMATS.map(f => rk(me.id, f) ? `${f} ${rk(me.id, f).elo}` : '').filter(Boolean).join(' · ') || 'nessun formato'}</em></div></div>
+    <button class="btn gold full" data-a="rtnew" style="margin-top:14px">🏁 Registra il torneo di oggi</button>
+    ${open.length ? `<h2 class="sec">Torneo in corso</h2>${open.map(t => tCard(t, of(t), true)).join('')}` : ''}
+    ${objCard(ob)}
+    <h2 class="sec">Bacheca della community</h2>${others.length ? `<div class="lst">${others.map(feedRow).join('')}</div>` : '<div class="empty">Nessun torneo registrato dagli altri per ora.</div>'}
+    ${past.length ? `<h2 class="sec">I tuoi tornei</h2>${past.map(t => tCard(t, of(t), true)).join('')}` : ''}`;
+}
+const feedRow = t => `<button class="li" data-rt="${t.id}">${av(t.user_id, '', t.format)}<span class="g"><b>${esc(nick(t.user_id))} <span class="mute">· ${esc(t.store)}</span></b><small style="display:block">${dayIt(t.played_on)} · ${esc(t.format)} · ${esc(t.deck)}${t.placement ? ` · ${t.placement}º` : ''}</small></span><em class="mute">›</em></button>`;
+async function rtSheet(id) {
+  const t = (await q(sb.from('run_tournaments').select('*').eq('id', id)))[0]; if (!t) { toast('Torneo non trovato.', 1); return; }
+  const mine = t.user_id === me.id;
+  const ms = await q(sb.from(mine ? 'run_matches' : 'run_matches_v').select('*').eq('tournament_id', id).order('round'));
+  sheet(`<h3>🏁 Torneo RUN</h3>${tCard(t, ms.filter(m => m.status !== 'removed'), mine)}<p class="mute small" style="margin:10px 0 0">${mine ? 'Le note le vedi solo tu.' : 'Se un risultato non è vero, segnalalo: lo staff controlla e può annullarlo. Le partite RUN non cambiano il tuo Elo.'}</p><button class="btn full" data-close style="margin-top:12px">Chiudi</button>`);
+}
+function newTournament() {
+  const stores = uniq([...RT, ...RFEED].map(t => t.store)), decks = uniq([...RT.map(t => t.deck), ...RMM.map(m => m.opp_deck), ...DECKS]);
+  let f = fmt;
+  sheet(`<h3>🏁 Torneo di oggi</h3><p class="mute small" style="margin:0">Data: <b>${new Date().toLocaleDateString('it-IT', { timeZone: 'Europe/Rome', weekday: 'long', day: 'numeric', month: 'long' })}</b>. Si registrano solo i tornei del giorno: niente date passate.</p>
+    <label class="f">Formato</label><div class="seg" id="fm">${FORMATS.map(x => `<button type="button" data-f="${x}" aria-pressed="${x === f}">${x}</button>`).join('')}</div>
+    <label class="f" for="st">Negozio</label><input class="in" id="st" list="stl" maxlength="60" placeholder="Es. Games Academy Bologna" autocomplete="off"><datalist id="stl">${stores.map(s => `<option value="${esc(s)}">`).join('')}</datalist>
+    <label class="f" for="nm">Nome del torneo (facoltativo)</label><input class="in" id="nm" maxlength="60" placeholder="Es. Torneo del venerdì">
+    <label class="f" for="dk">Il tuo deck</label><input class="in" id="dk" list="dkl" maxlength="60" placeholder="Es. Snake-Eye" autocomplete="off"><datalist id="dkl">${decks.map(s => `<option value="${esc(s)}">`).join('')}</datalist>
+    <label class="f" for="np">Partecipanti (facoltativo)</label><input class="in" id="np" type="number" inputmode="numeric" min="2" max="512" placeholder="Es. 16">
+    <div class="row" style="margin-top:16px"><button class="btn gold" id="go">Registra il torneo</button><button class="btn" data-close>Annulla</button></div>`, (pn, close) => {
+    const fm = pn.querySelector('#fm'); fm.onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; f = b.dataset.f; fm.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+    const last = RT[0]; if (last) pn.querySelector('#dk').value = last.deck;
+    pn.querySelector('#go').onclick = e => busy(e.currentTarget, async () => {
+      const np = parseInt(pn.querySelector('#np').value, 10);
+      const t = await rpc('run_tournament_create', { p_format: f, p_store: pn.querySelector('#st').value.trim(), p_name: pn.querySelector('#nm').value.trim() || null, p_deck: pn.querySelector('#dk').value.trim(), p_players: np > 0 ? np : null, p_request_id: 'run-' + rid() });
+      close(); toast('Torneo registrato: aggiungi le partite man mano che le giochi.'); location.hash = '#/run'; await route(); matchSheet(t.id);
+    });
+  });
+}
+function matchSheet(tid) {
+  const t = RT.find(x => x.id === tid); if (!t) return;
+  const n = RMM.filter(m => m.tournament_id === tid && m.status === 'active').length, decks = uniq([...RT.map(x => x.deck), ...RMM.map(m => m.opp_deck), ...DECKS]);
+  let opp = null, die = null, sc = null;
+  const SC7 = ['2-0', '2-1', '1-0', '1-1', '0-0', '0-1', '1-2', '0-2'];
+  sheet(`<h3>Turno ${n + 1}</h3><p class="mute small" style="margin:0">${esc(t.store)} · ${esc(t.format)} · al meglio di 3. Conta solo per il tuo Elo.</p>
+    <label class="f" for="md">Il tuo deck</label><input class="in" id="md" list="dkl2" maxlength="60" value="${esc(t.deck)}">
+    <label class="f" for="oq">Avversario</label><input class="in" id="oq" maxlength="40" placeholder="Nome, oppure cerca un duellante iscritto" autocomplete="off"><div class="pick" id="ol"></div>
+    <label class="f" for="od">Deck dell’avversario</label><input class="in" id="od" list="dkl2" maxlength="60" placeholder="Es. Yubel" autocomplete="off"><datalist id="dkl2">${decks.map(s => `<option value="${esc(s)}">`).join('')}</datalist>
+    <label class="f">Lancio del dado</label><div class="tri" id="dw"><button type="button" class="btn sm" data-v="1">🎲 Vinto</button><button type="button" class="btn sm" data-v="0">Perso</button><button type="button" class="btn sm" data-v="">Non ricordo</button></div>
+    <label class="f">Risultato (dal tuo punto di vista)</label><div class="opt7" id="sc">${SC7.map(s => { const [a, b] = s.split('-').map(Number); return `<button type="button" class="btn sm ${a > b ? 'good' : a < b ? 'bad' : ''}" data-s="${s}">${s}</button>`; }).join('')}</div>
+    <label class="f" for="nt">Note (facoltative, le vedi solo tu)</label><textarea class="in" id="nt" maxlength="500" rows="3" placeholder="Side deck, giocate chiave, cosa migliorare…"></textarea>
+    <div class="row" style="margin-top:16px"><button class="btn gold" id="go">Salva la partita</button><button class="btn" data-close>Annulla</button></div>`, (pn, close) => {
+    const oq = pn.querySelector('#oq'), ol = pn.querySelector('#ol');
+    const draw = () => { const s = oq.value.trim().toLowerCase();
+      const l = s.length < 2 || opp ? [] : [...P.values()].filter(p => p.id !== me.id && !p.suspended && p.nickname.toLowerCase().includes(s)).slice(0, 5);
+      ol.innerHTML = opp ? `<p class="small" style="margin:6px 0 0">✔ Duellante iscritto: <b>${esc(nick(opp))}</b> riceverà un avviso (il suo Elo non cambia). <button type="button" class="lnk" id="unp">Non è lui</button></p>`
+        : l.map(p => `<button type="button" data-id="${p.id}">${av(p.id, '', t.format)}<span style="flex:1"><b>${esc(p.nickname)}</b><br><small class="mute">iscritto a VERTEX</small></span></button>`).join('');
+      const u = ol.querySelector('#unp'); if (u) u.onclick = () => { opp = null; draw(); }; };
+    oq.oninput = () => { opp = null; draw(); };
+    ol.onclick = e => { const b = e.target.closest('[data-id]'); if (b) { opp = b.dataset.id; oq.value = nick(opp); draw(); } };
+    const pick = (box, set) => box.onclick = e => { const b = e.target.closest('button'); if (!b) return; set(b); box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+    pick(pn.querySelector('#dw'), b => die = b.dataset.v === '' ? null : b.dataset.v === '1');
+    pick(pn.querySelector('#sc'), b => sc = b.dataset.s);
+    pn.querySelector('#go').onclick = e => busy(e.currentTarget, async () => {
+      if (!sc) throw new Error('Scegli il risultato.');
+      const r = await rpc('run_match_add', { p_tournament: tid, p_my_deck: pn.querySelector('#md').value.trim() || null, p_opp_user: opp, p_opp_name: opp ? null : oq.value.trim(),
+        p_opp_deck: pn.querySelector('#od').value.trim(), p_die_won: die, p_score: sc, p_notes: pn.querySelector('#nt').value.trim() || null, p_request_id: 'rm-' + rid() });
+      close(); toast(`Partita salvata: ${r.elo_delta > 0 ? '+' : ''}${r.elo_delta} Elo → ${r.elo_after}.`); await route();
+    });
+  });
+}
+function placeSheet(tid) {
+  const t = RT.find(x => x.id === tid); if (!t) return;
+  sheet(`<h3>🏅 Piazzamento</h3><p class="mute small" style="margin:0">${esc(t.store)}: com’è finita? Con un buon piazzamento sblocchi badge speciali.</p>
+    <div class="row two" style="margin-top:10px"><div><label class="f" for="pp">Posizione</label><input class="in" id="pp" type="number" inputmode="numeric" min="1" value="${t.placement || ''}"></div><div><label class="f" for="np">Partecipanti</label><input class="in" id="np" type="number" inputmode="numeric" min="2" value="${t.players || ''}"></div></div>
+    <div class="row" style="margin-top:16px"><button class="btn gold" id="go">Salva</button><button class="btn" data-close>Annulla</button></div>`, (pn, close) => {
+    pn.querySelector('#go').onclick = e => busy(e.currentTarget, async () => {
+      const pp = parseInt(pn.querySelector('#pp').value, 10), np = parseInt(pn.querySelector('#np').value, 10);
+      await rpc('run_tournament_update', { p_id: tid, p_players: np > 0 ? np : null, p_placement: pp > 0 ? pp : null });
+      close(); toast('Piazzamento salvato.'); await route();
+    });
+  });
+}
+async function runReport(tid, mid) {
+  const why = prompt(mid ? 'Cosa non torna in questo risultato? Lo legge lo staff.' : 'Cosa non torna in questo torneo? Lo legge lo staff.'); if (!why || !why.trim()) return;
+  try { await rpc('run_report', { p_tournament: tid || null, p_match: mid || null, p_reason: why.trim() }); toast('Segnalazione inviata allo staff. Grazie!'); } catch (e) { toast(e.message, 1); }
+}
+
+/* ---------- obiettivi stagionali ---------- */
+const MET = { run_tournaments: 'tornei RUN', run_matches: 'partite RUN', run_wins: 'vittorie RUN', run_stores: 'negozi diversi', run_undefeated: 'tornei senza sconfitte', ladder_matches: 'sfide giocate', ladder_wins: 'sfide vinte', reach_tier: 'rango' };
+function objCard(ob) {
+  if (!ob || !ob.length) return '';
+  return `<h2 class="sec">Obiettivi della stagione <span>${ob.filter(o => o.claimed).length}/${ob.length}</span></h2><div class="card">${ob.map(o => {
+    const p = o.metric === 'reach_tier' ? Math.min(o.progress, o.target) : Math.min(o.progress, o.target), done = o.progress >= o.target;
+    const lab = o.metric === 'reach_tier' ? (done ? `✔ ${rname(o.target)} raggiunto` : `${rname(Math.max(1, Math.min(6, o.progress)))} → ${rname(o.target)}`) : `${Math.min(o.progress, o.target)}/${o.target} ${MET[o.metric]}`;
+    return `<div class="obj${done ? ' done' : ''}"><div class="g"><b>${esc(o.title)}</b>${o.format ? ` <span class="chip vio">${esc(o.format)}</span>` : ''}<br><small>${esc(o.description || '')} ${lab}</small><div class="tr"><i style="width:${Math.round(p / o.target * 100)}%"></i></div></div>
+      ${o.claimed ? '<span class="chip good">✔ Riscosso</span>' : done ? `<button class="btn gold sm" data-a="claim" data-o="${o.id}">Riscuoti${o.reward_bc ? ' ' + num(o.reward_bc) + ' BC' : ''}</button>` : `<span class="chip">${o.reward_bc ? num(o.reward_bc) + ' BC' : '—'}</span>`}</div>`; }).join('')}</div>`;
+}
+
+/* ---------- badge: bacheca e vetrina ---------- */
+let MYAW = [], MYSC = null;
+function badgeGrid(cat, aw) {
+  return `<div class="bdgs">${cat.filter(b => !b.manual || aw.some(a => a.badge_key === b.key)).map(b => {
+    const mine = aw.filter(a => a.badge_key === b.key), on = mine.length > 0, inUse = MYSC && mine.some(a => a.id === MYSC.title_award || a.id === MYSC.frame_award);
+    return `<button class="bdg${on ? '' : ' off'}" data-bg="${b.key}" aria-label="${esc(b.name)}${on ? '' : ' (da sbloccare)'}">${medal(b.tier, b.icon)}${mine.length > 1 ? `<span class="sea">×${mine.length}</span>` : on && b.seasonal ? `<span class="sea">S${mine[0].season}</span>` : ''}${inUse ? '<span class="on2" aria-hidden="true">⭐</span>' : ''}<b>${esc(b.name)}</b><small>${on ? (b.seasonal ? esc(mine[0].season_name || '') : 'sbloccato') : 'da sbloccare'}</small></button>`; }).join('')}</div>`;
+}
+function badgeSheet(key) {
+  const b = (BD || []).find(x => x.key === key); if (!b) return;
+  const mine = MYAW.filter(a => a.badge_key === key);
+  sheet(`<div style="text-align:center"><div style="display:flex;justify-content:center;margin:10px 0 8px">${medal(b.tier, b.icon, 'xl')}</div><h3>${esc(b.name)}</h3><p class="mute small" style="margin:4px 0 0">${esc(b.description)}</p></div>
+    ${mine.length ? mine.map(a => `<div class="card" style="margin-top:12px"><b>${esc(a.label)}</b><div class="mute small">Ottenuto ${ago(a.awarded_at)}</div>
+      <div class="row" style="margin-top:10px"><button class="btn sm ${MYSC && MYSC.title_award === a.id ? 'gold' : ''}" data-sc="title" data-aw="${a.id}">${MYSC && MYSC.title_award === a.id ? '✔ Titolo in uso' : 'Usa come titolo'}</button><button class="btn sm ${MYSC && MYSC.frame_award === a.id ? 'gold' : ''}" data-sc="frame" data-aw="${a.id}">${MYSC && MYSC.frame_award === a.id ? '✔ Cornice in uso' : 'Usa come cornice'}</button></div></div>`).join('')
+      : `<div class="empty" style="margin-top:12px"><b>🔒 Da sbloccare</b>${b.seasonal ? 'Si ottiene durante una stagione e resta per sempre.' : 'Continua a giocare: si sblocca da solo.'}</div>`}
+    <button class="btn full" data-close style="margin-top:14px">Chiudi</button>`, (pn, close) => {
+    pn.onclick = e => { const x = e.target.closest('[data-sc]'); if (!x) return; busy(x, async () => {
+      const cur = MYSC || {}, id = x.dataset.aw, isT = x.dataset.sc === 'title';
+      const pt = isT ? (cur.title_award === id ? null : id) : cur.title_award || null, pf = isT ? cur.frame_award || null : (cur.frame_award === id ? null : id);
+      await rpc('vx_set_showcase', { p_title: pt, p_frame: pf }); MYSC = { title_award: pt, frame_award: pf };
+      close(); toast(isT ? (pt ? 'Titolo in vetrina!' : 'Titolo tolto.') : (pf ? 'Cornice applicata!' : 'Cornice tolta.')); await route();
+    }); };
+  });
+}
+
+/* ---------- ALBO D'ORO ---------- */
+async function vAlbo() {
+  await loadLadder();
+  const [hall, recs, prz] = await Promise.all([q(sb.from('vx_hall_v').select('*').order('season', { ascending: false }).order('position')).catch(() => []), rpc('vx_records').catch(() => []), q(sb.from('vx_prizes').select('*').order('sort')).catch(() => [])]);
+  const seasons = [...new Set(hall.map(h => h.season))];
+  const podium = l => { const by = n => l.find(h => h.position === n); return `<div class="pod">${[2, 1, 3].map(n => { const h = by(n); return h ? `<button class="p n${n}" data-pl="${h.user_id}" style="color:inherit;font:inherit;cursor:pointer">${n === 1 ? medal('crown', '🏆', 'sm') : ''}${av(h.user_id, n === 1 ? 'lg' : '')}<span class="pos">${n}º</span><b>${esc(h.nickname)}</b><small>${h.elo} Elo</small></button>` : '<div></div>'; }).join('')}</div>`; };
+  const won = prz.filter(p => p.winner_id);
+  $app.innerHTML = top('Albo d’oro', 'Vertex Duel League') + `
+    <h1 class="pg">Albo <em>d’oro</em></h1><p class="lead">I campioni di ogni stagione e i record di sempre. A fine stagione i primi di ogni formato entrano qui per sempre.</p>
+    ${recs.length ? `<h2 class="sec">Record</h2><div class="recs">${recs.map(r => `<button class="stat" data-pl="${r.user_id}" style="text-align:left;color:inherit;font:inherit;cursor:pointer"><small>${esc(r.label)}</small><b>${num(r.value)}${r.key === 'peak' ? ' Elo' : ''}</b><em>${esc(nick(r.user_id))}${r.detail ? ' · ' + esc(r.detail) : ''}</em></button>`).join('')}</div>` : ''}
+    ${seasons.length ? seasons.map(s => { const l = hall.filter(h => h.season === s); return `<h2 class="sec">Stagione ${s}${l[0].season_name ? ' · ' + esc(l[0].season_name) : ''}</h2>${FORMATS.map(f => { const lf = l.filter(h => h.format === f); return lf.length ? `<div class="card hall"><h3>${f}</h3>${podium(lf)}${lf.filter(h => h.position > 3).length ? `<div class="lst" style="margin-top:10px">${lf.filter(h => h.position > 3).map(h => `<button class="li" data-pl="${h.user_id}"><span class="rk">${h.position}</span>${av(h.user_id)}<span class="g"><b>${esc(h.nickname)}</b></span><span class="elo">${h.elo}<small>ELO</small></span></button>`).join('')}</div>` : ''}</div>` : ''; }).join('')}`; }).join('')
+      : `<div class="empty" style="margin-top:14px"><b>${SEA ? esc(seaName()) + ' in corso' : 'Ancora nessuna stagione conclusa'}</b>Il primo podio comparirà qui alla fine della stagione. Scala la classifica per esserci!</div>`}
+    ${won.length ? `<h2 class="sec">Premi assegnati</h2><div class="card">${won.map(prRow).join('')}</div>` : ''}
+    <a class="btn full" href="#/classifica" style="margin-top:18px">‹ Torna alla classifica</a>`;
+}
+
 /* ---------- PROFILO ---------- */
 async function vProfilo() {
   await loadLadder();
   const [w, led] = await Promise.all([q(sb.from('wallets').select('balance').eq('user_id', me.id)), q(sb.from('ledger_entries').select('amount,kind,memo,created_at').eq('user_id', me.id).order('created_at', { ascending: false }).limit(12))]);
   wallet = (w[0] || {}).balance || 0;
+  const [cat, aw, msc, ob] = await Promise.all([BD ? BD : q(sb.from('vx_badges').select('*').order('sort')).catch(() => null), q(sb.from('vx_awards_v').select('*').eq('user_id', me.id).order('awarded_at', { ascending: false })).catch(() => []),
+    q(sb.from('vx_showcase').select('*').eq('user_id', me.id)).catch(() => []), rpc('vx_objectives_mine').catch(() => [])]);
+  BD = cat; MYAW = aw; MYSC = msc[0] || null;
   const staff = ['admin', 'moderator'].includes(me.role);
   let disp = [];
   if (staff) disp = await q(sb.from('ladder_matches').select('*').eq('status', 'disputed').order('created_at')).catch(() => []);
   $app.innerHTML = top('Profilo', 'Vertex Duel League') + `
-    <div class="hero"><button class="avbtn" data-a="photo" aria-label="Cambia la foto del profilo">${av(me.id, 'xl')}<span aria-hidden="true">📷</span></button><input type="file" id="avf" accept="image/*" hidden><div><h1>${esc(me.nickname)}</h1>${me.role !== 'user' ? `<span class="chip vio">${{ organizer: 'Organizzatore', moderator: 'Moderatore', admin: 'Amministratore' }[me.role]}</span>` : '<span class="chip">Duellante</span>'}</div></div>
-    ${SEA ? `<h2 class="sec">${esc(seaName())}</h2>` : ''}<div class="stats">${FORMATS.map(f => { const s = rk(me.id, f); return `<div class="stat rks"><small>${f}</small>${s ? `<b>${emb(s.tier, 26)}${rname(s.tier)}</b>${s.tier < 6 ? pips(s.points) : ''}<em>${s.position}º · ${s.wins}V ${s.draws}P ${s.losses}S</em>` : `<b>—</b><button class="btn sm gold" data-a="join" data-f="${f}" style="margin-top:6px">Iscriviti</button>`}</div>`; }).join('')}</div>
+    <div class="hero"><button class="avbtn" data-a="photo" aria-label="Cambia la foto del profilo">${av(me.id, 'xl')}<span aria-hidden="true">📷</span></button><input type="file" id="avf" accept="image/*" hidden><div style="min-width:0"><h1>${esc(me.nickname)}</h1>${ttl(me.id) ? `<div>${ttl(me.id)}</div>` : ''}${me.role !== 'user' ? `<span class="chip vio">${{ organizer: 'Organizzatore', moderator: 'Moderatore', admin: 'Amministratore' }[me.role]}</span>` : '<span class="chip">Duellante</span>'}</div></div>
+    ${SEA ? `<h2 class="sec">${esc(seaName())}</h2>` : ''}<div class="stats">${FORMATS.map(f => { const s = rk(me.id, f); return `<div class="stat rks"><small>${f}</small>${s ? `<b>${emb(s.tier, 26)}${rname(s.tier)}</b><em>${s.elo} Elo · ${s.position}º</em><em>⚔️ ${s.wins}-${s.draws}-${s.losses} · 🏁 ${s.run_wins}-${s.run_draws}-${s.run_losses}</em>` : `<b>—</b><button class="btn sm gold" data-a="join" data-f="${f}" style="margin-top:6px">Iscriviti</button>`}</div>`; }).join('')}</div>
     <div class="stat" style="margin-top:10px;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(232,184,74,.16),var(--surf));border-color:rgba(232,184,74,.35)"><div style="flex:1"><small>Saldo</small><b style="color:var(--gold2)">${num(wallet)} BC</b><em>Black Credits: si vincono in Ladder e con le scommesse. Solo virtuali.</em></div></div>
+    ${BD ? `<h2 class="sec">Bacheca dei badge <span>${new Set(MYAW.map(a => a.badge_key)).size}/${BD.filter(b => !b.manual).length}</span></h2><p class="mute small" style="margin:0">Tocca un badge sbloccato per metterlo in vetrina: come <b>titolo</b> sotto il tuo nome o come <b>cornice</b> dell’avatar.</p>${badgeGrid(BD, MYAW)}` : ''}
+    ${objCard(ob)}
     ${staff ? `<h2 class="sec">Amministrazione</h2><div class="lst menu">
       <button data-a="disputes"><i>⚖️</i><span><b>Sfide contestate</b><small>${disp.length ? disp.length + ' da decidere' : 'Nessuna da decidere'}</small></span><em>›</em></button>
-      <a href="admin.html"><i>🛠️</i><span><b>Pannello amministratore</b><small>Sfide, utenti, impostazioni, registro</small></span><em>›</em></a></div>` : ''}
+      <a href="admin.html"><i>🛠️</i><span><b>Pannello amministratore</b><small>Sfide, segnalazioni RUN, premi, regole, registro</small></span><em>›</em></a></div>` : ''}
     ${inviteCard()}
     <h2 class="sec">Movimenti BC</h2>${led.length ? `<div class="lst">${led.map(l => `<div class="res"><div class="g"><b>${esc(KIND[l.kind] || l.memo || l.kind)}</b><small>${ago(l.created_at)}</small></div><span class="dl ${l.amount > 0 ? 'up' : 'dn'}">${l.amount > 0 ? '+' : ''}${num(l.amount)}</span></div>`).join('')}</div>` : '<div class="empty">Nessun movimento.</div>'}
     <h2 class="sec">Altro</h2><div class="lst menu">
       <button data-a="push"><i>🔔</i><span><b>Notifiche sul telefono</b><small>Avvisi per sfide e risultati, anche ad app chiusa</small></span><em>›</em></button>
-      <button data-a="how"><i>❓</i><span><b>Come funziona</b><small>Ranghi, sfide e scommesse in breve</small></span><em>›</em></button>
+      <a href="#/albo"><i>🏆</i><span><b>Albo d’oro</b><small>Campioni delle stagioni e record di sempre</small></span><em>›</em></a>
+      <button data-a="how"><i>❓</i><span><b>Come funziona</b><small>Elo, ranghi, RUN, premi e scommesse in breve</small></span><em>›</em></button>
       <button data-a="install" id="inst" hidden><i>📲</i><span><b>Installa l’app</b><small>Sulla schermata Home del telefono</small></span><em>›</em></button>
       <button data-a="out"><i>⎋</i><span><b>Esci</b><small>Disconnetti questo dispositivo</small></span><em>›</em></button></div>
     <p class="mute small" style="text-align:center;margin:22px 0 0"><b style="font-family:var(--disp);letter-spacing:.2em;color:var(--cy)">VERTEX</b> Duel League by Il Tempio Dei Duelli<br>Community Yu-Gi-Oh! di Bologna · Non affiliato a Konami.</p>`;
@@ -385,10 +581,13 @@ function disputesSheet() {
   });
 }
 function howSheet() {
+  const B = BANDS();
   sheet(`<h3>Come funziona</h3>
-    <h2 class="sec">🛡️ Ranghi</h2><p style="margin:0">${SEA ? `Ora si gioca la <b>${esc(seaName())}</b>: a ogni nuova stagione vittorie e sconfitte ripartono da zero e tutti tornano Sentinella. ` : ''}Ti iscrivi alla Ladder di un formato (Advanced o Edison) e parti da <b>Sentinella</b>. I ranghi: ${RANKS.map(r => r[0]).join(' › ')}. Ogni vittoria vale un punto; con <b>${NEED()} punti</b> sblocchi la <b>sfida di promozione</b> contro un duellante del tuo stesso rango: se vinci sali, se perdi torni a ${NEED() - 1} punti. Ogni sconfitta toglie un punto; a 0 punti, ${DEM()} sconfitte di fila ti fanno scendere di un rango. Tra ranghi lontani la partita non conta per il rango.</p>
-    <h2 class="sec">⚔️ Sfide</h2><p style="margin:0">Scegli tu l’avversario oppure premi <b>Trova avversario</b>: il Tempio sceglie il duellante più simile a te e gli manda la sfida. Giocate <b>al meglio di 3</b>, uno inserisce il risultato e l’altro lo conferma; se non siete d’accordo decide un amministratore. Una sfida non accettata scade dopo ${S.ladder_expiry_days || 7} giorni.${S.ladder_reward_enabled ? ` Ogni vittoria vale anche <b>${S.ladder_reward_bc || 0} BC</b>.` : ''}</p>
-    <h2 class="sec">🎲 Scommesse</h2><p style="margin:0">Punta i tuoi BC su chi vincerà una sfida degli altri, finché non c’è un risultato. La quota si fissa quando punti e dipende dai risultati dei due giocatori e da quanto hanno già puntato gli altri. Se indovini incassi puntata × quota; con un pareggio o una sfida annullata la puntata torna indietro.</p>
+    <h2 class="sec">🛡️ Elo e ranghi</h2><p style="margin:0">${SEA ? `Ora si gioca la <b>${esc(seaName())}</b>: a ogni nuova stagione l’Elo riparte da ${S.ladder_start_elo || 1000} per tutti. ` : ''}Hai un Elo per formato (Advanced ed Edison) e il tuo rango è la fascia in cui si trova: ${RANKS.map((r, i) => `<b>${r[0]}</b>${i ? ' da ' + B[i] : ''}`).join(' › ')}. Sali e scendi solo con l’Elo.</p>
+    <h2 class="sec">⚔️ Sfide</h2><p style="margin:0">Scegli tu l’avversario oppure premi <b>Trova avversario</b>. Giocate <b>al meglio di 3</b>: uno inserisce il risultato e l’altro lo conferma. Se non siete d’accordo decide un amministratore. La sfida muove l’Elo di <b>entrambi</b>.${S.ladder_reward_enabled ? ` Ogni vittoria vale anche <b>${S.ladder_reward_bc || 0} BC</b>.` : ''}</p>
+    <h2 class="sec">🏁 RUN</h2><p style="margin:0">È il tuo registro dei tornei nei negozi. Registri il torneo di oggi (non si possono segnare date passate) e ogni partita BO3: il tuo deck, l’avversario e il suo deck, il dado, il risultato e le note (le vedi solo tu). Ogni partita RUN muove <b>solo il tuo Elo</b>, mai quello dell’avversario. Chiunque può segnalare un risultato sospetto: lo staff può annullarlo e l’Elo si ricalcola.</p>
+    <h2 class="sec">🏆 Premi</h2><p style="margin:0">Giocando sblocchi <b>badge</b>: mettine uno in vetrina come <b>titolo</b> sotto il nome e uno come <b>cornice</b> dell’avatar. Gli <b>obiettivi stagionali</b> danno BC. A fine stagione i primi entrano nell’<b>Albo d’oro</b> con BC e badge permanenti, e lo staff può mettere in palio premi fisici.</p>
+    <h2 class="sec">🎲 Scommesse</h2><p style="margin:0">Punta i tuoi BC su chi vincerà una sfida degli altri, finché non c’è un risultato. Se indovini incassi puntata × quota; con un pareggio o una sfida annullata la puntata torna indietro.</p>
     <h2 class="sec">🪙 BC</h2><p style="margin:0">I Black Credits sono solo virtuali: non si comprano e non si convertono in denaro.</p>
     <button class="btn full" data-close style="margin-top:16px">Ho capito</button>`);
 }
@@ -484,18 +683,20 @@ async function pushSheet(refused) {
 }
 
 /* ---------- navigazione ---------- */
-const V = { classifica: vClassifica, sfide: vSfide, scommesse: vScommesse, profilo: vProfilo };
+const V = { classifica: vClassifica, sfide: vSfide, run: vRun, scommesse: vScommesse, profilo: vProfilo, albo: vAlbo };
 let routing = 0;
 async function route() {
   if (!me) return;
   npClose();
-  const t = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'classifica', k = V[t] ? t : 'classifica', my = ++routing;
-  document.querySelectorAll('.tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.t === k));
-  try { await V[k](); } catch (e) { if (my === routing) $app.innerHTML = top('Vertex', 'Duel League') + `<div class="empty" style="margin-top:20px"><b>Qualcosa è andato storto</b>${esc(e.message)}</div>`; }
+  const parts = location.hash.replace(/^#\/?/, '').split('/'), t = parts[0] || 'classifica', k = V[t] ? t : 'classifica', my = ++routing;
+  document.querySelectorAll('.tabs a').forEach(a => a.toggleAttribute('aria-current', a.dataset.t === (k === 'albo' ? 'classifica' : k)));
+  try { await V[k](); if (k === 'run' && parts[1] === 't' && parts[2] && my === routing) { history.replaceState(null, '', '#/run'); rtSheet(parts[2]); } } catch (e) { if (my === routing) $app.innerHTML = top('Vertex', 'Duel League') + `<div class="empty" style="margin-top:20px"><b>Qualcosa è andato storto</b>${esc(e.message)}</div>`; }
 }
 document.addEventListener('click', e => {
   const t = e.target;
   const pl = t.closest('[data-pl]'); if (pl) { playerSheet(pl.dataset.pl); return; }
+  const rt = t.closest('[data-rt]'); if (rt) { rtSheet(rt.dataset.rt); return; }
+  const bg = t.closest('[data-bg]'); if (bg) { badgeSheet(bg.dataset.bg); return; }
   const nw = t.closest('[data-new]'); if (nw) { e.preventDefault(); document.querySelectorAll('.sh').forEach(s => s.remove()); newChallenge(nw.dataset.op); return; }
   const fb = t.closest('[data-fmt]'); if (fb) { fmt = fb.dataset.fmt; set('tp.fmt', fmt); route(); return; }
   const bt = t.closest('[data-bet]'); if (bt) { betSheet(bt); return; }
@@ -506,11 +707,14 @@ document.addEventListener('click', e => {
     decline: () => { if (confirm('Rifiutare la sfida?')) busy(a, async () => { await rpc('ladder_respond', { p_id: m.id, p_accept: false }); toast('Sfida rifiutata.'); await route(); }); },
     cancel: () => { if (confirm('Annullare questa sfida?')) busy(a, async () => { await rpc('ladder_cancel', { p_id: m.id }); toast('Sfida annullata.'); await route(); }); },
     report: () => reportSheet(m),
-    confirm: () => busy(a, async () => { await rpc('ladder_confirm', { p_id: m.id }); await route(); const l = LOG.get(m.id);
-      toast(!l ? 'Risultato confermato.' : l.event === 'promo' ? '🏆 Sei salito a ' + rname(l.tier_after) + '!' : l.event === 'demote' ? 'Sei sceso a ' + rname(l.tier_after) + '.' : l.event === 'promo_fail' ? 'Promozione mancata: ti serve un’altra vittoria per riprovare.' : l.event === 'nocount' ? 'Risultato confermato: tra ranghi lontani conta solo per l’Elo.' : 'Risultato confermato: ' + rname(l.tier_after) + ' ' + l.points_after + '/' + NEED() + '.'); }),
+    confirm: () => busy(a, async () => { await rpc('ladder_confirm', { p_id: m.id }); await route(); const x = MY.find(y => y.id === m.id), d = x && (x.challenger_id === me.id ? x.elo_challenger_delta : x.elo_opponent_delta);
+      toast(d == null ? 'Risultato confermato.' : `Risultato confermato: ${d > 0 ? '+' : ''}${d} Elo.`); }),
     join: () => busy(a, async () => { await rpc('ladder_join', { p_format: a.dataset.f }); toast('Benvenuto nella Ladder ' + a.dataset.f + ': sei Sentinella!'); await route(); }),
-    find: () => findSheet(a.dataset.f, !!a.dataset.promo),
-    promopick: () => newChallenge(null, a.dataset.f),
+    find: () => findSheet(a.dataset.f),
+    rtnew: newTournament, rmadd: () => matchSheet(a.dataset.t), rtplace: () => placeSheet(a.dataset.t),
+    rmdel: () => { if (confirm('Togliere questa partita? Il tuo Elo verrà ricalcolato.')) busy(a, async () => { const r = await rpc('run_match_remove', { p_id: a.dataset.m2 }); toast('Partita tolta: ora hai ' + r.elo + ' Elo.'); document.querySelectorAll('.sh').forEach(x => x.remove()); await route(); }); },
+    rtrep: () => runReport(a.dataset.t, null), rmrep: () => runReport(null, a.dataset.m2),
+    claim: () => busy(a, async () => { const r = await rpc('vx_objective_claim', { p_id: a.dataset.o }); wallet = r.balance; toast(r.amount ? `+${num(r.amount)} BC riscossi!${r.all_done ? ' Badge Completista sbloccato 📜' : ''}` : 'Obiettivo completato!'); await route(); }),
     invite: () => busy(a, inviteWA),
     dispute: () => { const why = prompt('Cosa non torna? Lo leggerà un amministratore.'); if (why && why.trim()) busy(a, async () => { await rpc('ladder_dispute', { p_id: m.id, p_reason: why.trim() }); toast('Risultato contestato: decide un amministratore.'); await route(); }); },
     disputes: disputesSheet, how: howSheet, install: install, notifs: notifSheet, push: pushSheet,
@@ -541,8 +745,8 @@ function install() { if (deferredInstall) { deferredInstall.prompt(); deferredIn
 function authView(mode) {
   $tabs.hidden = true;
   $app.innerHTML = `<div class="auth"><div class="core"><i></i><i></i><img class="logo" src="vertex-logo.svg?v=1" alt=""></div><h1 class="gl" data-t="VERTEX">VERTEX<small>DUEL LEAGUE</small></h1>
-    <p class="by">by Il Tempio Dei Duelli</p>${SEA ? `<p class="seachip"><i class="live" aria-hidden="true"></i>${esc(seaName())} in corso</p>` : ''}<p class="lead">La Ladder a ranghi della community Yu-Gi-Oh! di Bologna.</p>
-    <div class="feat"><div><b><svg viewBox="0 0 24 24"><path d="M4 4l9.5 9.5M4 4h4.5L19 14.5M4 4v4.5L14.5 19M14 17l3-3M17 20l3-3M15.5 15.5 20 20"/></svg></b>Sfida i duellanti</div><div><b><svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M8 14l4-3 4 3M8 10l4-3 4 3"/></svg></b>Scala i ranghi</div><div><b><svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg></b>Scommetti BC</div></div><div id="invb"></div>
+    <p class="by">by Il Tempio Dei Duelli</p>${SEA ? `<p class="seachip"><i class="live" aria-hidden="true"></i>${esc(seaName())} in corso</p>` : ''}<p class="lead">La Ladder della community Yu-Gi-Oh! di Bologna: sfide, tornei RUN, classifica Elo, badge e premi.</p>
+    <div class="feat"><div><b><svg viewBox="0 0 24 24"><path d="M4 4l9.5 9.5M4 4h4.5L19 14.5M4 4v4.5L14.5 19M14 17l3-3M17 20l3-3M15.5 15.5 20 20"/></svg></b>Sfida i duellanti</div><div><b><svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M8 14l4-3 4 3M8 10l4-3 4 3"/></svg></b>Scala i ranghi</div><div><b><svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg></b>Registra i tornei</div></div><div id="invb"></div>
     <div class="card"><div class="seg">${[['in', 'Accedi'], ['up', 'Registrati']].map(([k, l]) => `<button type="button" data-mode="${k}" aria-pressed="${mode === k}">${l}</button>`).join('')}</div>
     <form id="af">${mode === 'up' ? '<label class="f" for="nk">Nickname</label><input class="in" id="nk" required minlength="3" maxlength="24" autocomplete="nickname">' : ''}
       <label class="f" for="em">Email</label><input class="in" id="em" type="email" required autocomplete="email">
