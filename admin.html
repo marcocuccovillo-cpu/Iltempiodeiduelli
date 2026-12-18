@@ -6,7 +6,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=4" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vertex.css?v=2">
+<link rel="stylesheet" href="vertex.css?v=3">
 <style>
 /* solo pannello amministratore: il resto della grafica è in vertex.css */
 .wrap.adm{max-width:760px;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
@@ -17,6 +17,9 @@
 .seg.tabs4{margin-top:18px;position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:20;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .sea .row .in{flex:1 1 180px}.sea .season{margin:4px 0 12px}
 .seg.tabs4 button{font-size:.78rem;padding:0 4px}
+.seg.tabs4{display:grid;grid-template-columns:repeat(3,1fr)}@media(min-width:620px){.seg.tabs4{grid-template-columns:repeat(6,1fr)}}
+.ed{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ed .full{grid-column:1/-1}.ed label{display:block;font-size:.72rem;color:var(--mu);margin:0 0 3px}.ed .in{width:100%;min-height:40px}
+.ed .ck{display:flex;align-items:center;gap:8px;font-size:.86rem}.rpt{border-left:2px solid var(--mag);padding-left:10px;margin-top:8px}
 .arow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}.arow:first-child{border-top:0}
 .arow .g{flex:1;min-width:0}.arow .g b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.arow .g small{display:block;color:var(--mu);font-size:.78rem;overflow-wrap:anywhere}
 .arow .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -57,7 +60,7 @@ const $app = document.getElementById('app'), $toast = document.getElementById('t
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = n => Number(n || 0).toLocaleString('it-IT');
 const when = d => d ? new Date(d).toLocaleString('it-IT', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-let sb, me, P = new Map(), S = {}, SEA = null, SD = {}, RS = [], tab = (() => { try { return sessionStorage.getItem('adm.tab') || 'sfide'; } catch (e) { return 'sfide'; } })(), tt, filter = '';
+let sb, me, P = new Map(), X = {}, S = {}, SEA = null, SD = {}, RS = [], tab = location.hash === '#run' ? 'run' : (() => { try { return sessionStorage.getItem('adm.tab') || 'sfide'; } catch (e) { return 'sfide'; } })(), tt, filter = '';
 const toast = (m, bad) => { $toast.textContent = m; $toast.className = 'toast' + (bad ? ' bad' : ''); $toast.hidden = false; clearTimeout(tt); tt = setTimeout(() => $toast.hidden = true, 4200); };
 async function q(b) { const { data, error } = await b; if (error) throw new Error(error.message); return data; }
 async function rpc(n, a) { const { data, error } = await sb.rpc(n, a); if (error) throw new Error(error.message); return data; }
@@ -94,18 +97,26 @@ const busy = async (btn, fn) => { if (btn) btn.disabled = true; try { await fn()
 
 /* impostazioni che contano ancora: tutto il resto (eroi, taglie, shop, fazioni, simulatore…) non si mostra più */
 const GROUPS = [
-  ['🛡️', 'Ranghi', 'Come si sale e si scende nella Ladder a ranghi.', [
-    ['ladder_rank_wins', 'Vittorie per la promozione', 'vittorie nel rango per sbloccare la sfida di promozione'],
-    ['ladder_rank_demote', 'Sconfitte per retrocedere', 'sconfitte di fila a 0 punti per scendere di rango'],
-    ['ladder_rank_gap', 'Distanza massima di rango', 'oltre questa differenza la partita non conta per il rango']]],
-  ['⚔️', 'Sfide', 'Regole delle sfide Ladder. L’Elo è nascosto: serve solo per gli abbinamenti.', [
+  ['🛡️', 'Ranghi', 'L’Elo è visibile e il rango è la fascia in cui si trova. Elo minimo per ogni rango:', [
+    ['ladder_band_2', 'Paladino', 'Elo minimo'], ['ladder_band_3', 'Templare', 'Elo minimo'], ['ladder_band_4', 'Sovrano', 'Elo minimo'],
+    ['ladder_band_5', 'Titano', 'Elo minimo'], ['ladder_band_6', 'Vertex', 'Elo minimo']]],
+  ['⚔️', 'Sfide', 'Regole delle sfide Ladder: muovono l’Elo di entrambi i duellanti.', [
     ['ladder_expiry_days', 'Scadenza sfida non accettata', 'giorni'],
     ['ladder_stale_days', 'Scadenza sfida senza risultato', 'giorni dopo l’accettazione'],
     ['ladder_max_open', 'Sfide aperte per duellante', 'massimo lanciate e non concluse'],
     ['ladder_max_pair_per_day', 'Match al giorno con lo stesso avversario', 'nelle 24 ore'],
-    ['ladder_k', 'Fattore K dell’Elo', 'quanto si muove l’Elo nascosto a ogni match'],
-    ['ladder_start_elo', 'Elo iniziale', 'per chi gioca il primo match'],
+    ['ladder_k', 'Fattore K delle sfide', 'quanto si muove l’Elo a ogni sfida'],
+    ['ladder_start_elo', 'Elo iniziale', 'a inizio stagione e per chi gioca il primo match'],
     ['ladder_wpa_matches', 'Match ufficiali WPA', 'le vittorie confermate diventano match ufficiali', 1]]],
+  ['🏁', 'RUN', 'Il registro dei tornei: ogni partita muove solo l’Elo di chi la registra.', [
+    ['run_k', 'Fattore K delle partite RUN', 'più basso di quello delle sfide: le partite RUN non sono confermate dall’avversario'],
+    ['run_unknown_elo', 'Elo dell’avversario non iscritto', 'per il calcolo della variazione'],
+    ['run_max_day', 'Tornei al giorno', 'per duellante'],
+    ['run_max_matches', 'Partite per torneo', 'massimo']]],
+  ['👑', 'Fine stagione', 'Premi in BC e Albo d’oro quando apri una nuova stagione (per ogni formato).', [
+    ['season_prize_1', 'Premio al 1º', 'BC'], ['season_prize_2', 'Premio al 2º', 'BC'], ['season_prize_3', 'Premio al 3º', 'BC'],
+    ['season_prize_top10', 'Premio dal 4º al 10º', 'BC'], ['season_hall_size', 'Posti nell’Albo d’oro', 'per formato'],
+    ['season_min_matches', 'Partite minime', 'sfide + RUN per entrare in classifica finale']]],
   ['🏆', 'Premi Ladder', 'BC generati dalle vittorie confermate.', [
     ['ladder_reward_enabled', 'Premio per vittoria', 'ogni vittoria confermata genera BC', 1],
     ['ladder_reward_bc', 'BC per vittoria', 'BC'],
@@ -149,17 +160,30 @@ async function render() {
     q(sb.from('wallet_reconciliation_v').select('ok')).catch(() => null),
     q(sb.from('audit_logs').select('*').order('id', { ascending: false }).limit(40)).catch(() => []),
     rpc('admin_user_overview', {}).catch(() => null)]);
+  const [rep, tours, objs, prz, bdg] = await Promise.all([
+    q(sb.from('run_reports').select('*').eq('status', 'open').order('created_at')).catch(() => []),
+    q(sb.from('run_tournaments').select('*').order('created_at', { ascending: false }).limit(25)).catch(() => []),
+    q(sb.from('vx_objectives').select('*').order('sort')).catch(() => null),
+    q(sb.from('vx_prizes').select('*').order('sort')).catch(() => null),
+    q(sb.from('vx_badges').select('*').eq('manual', true).order('sort')).catch(() => [])]);
+  const tids = [...new Set([...tours.map(t => t.id), ...rep.map(r => r.tournament_id)])];
+  const rms = tids.length ? await q(sb.from('run_matches').select('*').in('tournament_id', tids).order('round')).catch(() => []) : [];
+  const xt = rep.filter(r => !tours.some(t => t.id === r.tournament_id)).map(r => r.tournament_id);
+  const more = xt.length ? await q(sb.from('run_tournaments').select('*').in('id', [...new Set(xt)])).catch(() => []) : [];
+  X = { rep, tours, all: [...tours, ...more], rms, objs, prz, bdg };
   const disp = open.filter(m => m.status === 'disputed'), stuck = open.filter(m => m.status === 'reported' || m.status === 'accepted'), bad = rec ? rec.filter(r => !r.ok).length : null;
   const enrolled = new Set(RS.map(r => r.user_id)).size, mail = new Map((ov || []).map(x => [x.id, x.email]));
-  const T = { sfide: ['Sfide', disp.length], utenti: ['Utenti', 0], impostazioni: ['Regole', 0], registro: ['Registro', 0] };
+  const T = me.role === 'admin' ? { sfide: ['Sfide', disp.length], run: ['RUN', X.rep.length], premi: ['Premi', 0], utenti: ['Utenti', 0], impostazioni: ['Regole', 0], registro: ['Registro', 0] } : { sfide: ['Sfide', disp.length], run: ['RUN', X.rep.length] };
+  if (!T[tab]) tab = 'run';
   $app.innerHTML = top() + `<h1 class="pg">Pannello <em>amministratore</em></h1>
     <p class="lead" style="margin:0">Ogni intervento chiede una motivazione e finisce nel registro. Nulla viene cancellato.</p>
     <div class="kpi"><div class="stat${disp.length ? ' ko' : ''}"><small>Contestate</small><b>${disp.length}</b><em>da decidere</em></div>
       <div class="stat"><small>Sfide aperte</small><b>${open.length}</b><em>${stuck.length} in corso</em></div>
+      <div class="stat${X.rep.length ? ' ko' : ''}"><small>Segnalazioni RUN</small><b>${X.rep.length}</b><em>da controllare</em></div>
       <div class="stat"><small>Iscritti</small><b>${enrolled}</b><em>su ${P.size} account</em></div>
       <div class="stat${bad ? ' ko' : ''}"><small>Saldi</small><b>${bad == null ? '—' : bad ? bad : 'OK'}</b><em>${bad == null ? 'non disponibile' : bad ? 'non quadrano!' : 'tutti in quadratura'}</em></div></div>
     <div class="seg tabs4" role="tablist">${Object.entries(T).map(([k, [l, n]]) => `<button data-tab="${k}" role="tab" aria-pressed="${tab === k}">${l}${n ? ` (${n})` : ''}</button>`).join('')}</div>
-    <div id="pane">${tab === 'sfide' ? paneSfide(disp, stuck, closed) : tab === 'utenti' ? paneUtenti(mail, ov) : tab === 'impostazioni' ? paneSet() : paneLog(au)}</div>`;
+    <div id="pane">${tab === 'sfide' ? paneSfide(disp, stuck, closed) : tab === 'run' ? paneRun() : tab === 'premi' ? panePremi() : tab === 'utenti' ? paneUtenti(mail, ov) : tab === 'impostazioni' ? paneSet() : paneLog(au)}</div>`;
 }
 
 const mHead = m => `<div class="mt"><div class="p">${av(m.challenger_id, m.format)}<b>${esc(nick(m.challenger_id))}</b></div><span class="vs">VS</span><div class="p r">${av(m.opponent_id, m.format)}<b>${esc(nick(m.opponent_id))}</b></div></div>
@@ -174,6 +198,55 @@ function paneSfide(disp, stuck, closed) {
 }
 const outcomeDefault = m => outOpts(m).replace(`value="${m.reported_result}|${m.reported_score}"`, `value="${m.reported_result}|${m.reported_score}" selected`);
 
+/* RUN: segnalazioni e ultimi tornei */
+const SCORE = m => `<span class="chip${m.result === 'win' ? ' good' : m.result === 'loss' ? ' bad' : ''}">${m.score}</span>`;
+const rmLine = (m, act) => `<div class="arow"${m.status !== 'active' ? ' style="opacity:.5"' : ''}><div class="g"><b>T${m.round} · vs ${esc(m.opp_user ? nick(m.opp_user) + ' (iscritto)' : m.opp_name)} · ${esc(m.opp_deck)}</b><small>${esc(m.my_deck)}${m.die_won === true ? ' · dado vinto' : m.die_won === false ? ' · dado perso' : ''}${m.elo_delta != null ? ` · ${m.elo_delta > 0 ? '+' : ''}${m.elo_delta} Elo` : ''}${m.status !== 'active' ? ' · ' + (m.status === 'removed' ? 'tolta dal giocatore' : 'annullata') : ''}${m.notes ? ` · nota: ${esc(m.notes)}` : ''}</small></div><div class="acts">${SCORE(m)}${act && m.status === 'active' ? `<button class="btn bad sm" data-a="runvoid" data-m="${m.id}">Annulla</button>` : ''}</div></div>`;
+const tLine = (t, act) => { const ms = X.rms.filter(m => m.tournament_id === t.id && m.status !== 'removed'), a = ms.filter(m => m.status === 'active');
+  return `<div class="card mcard"><div style="display:flex;gap:10px;align-items:center">${av(t.user_id, t.format)}<div style="flex:1;min-width:0"><b>${esc(nick(t.user_id))} · ${esc(t.store)}</b><small class="mute" style="display:block">${t.played_on} · ${esc(t.format)} · ${esc(t.deck)}${t.placement ? ` · ${t.placement}º${t.players ? ' su ' + t.players : ''}` : ''} · ${a.filter(m => m.result === 'win').length}-${a.filter(m => m.result === 'loss').length}-${a.filter(m => m.result === 'draw').length}</small></div>${t.status === 'annulled' ? '<span class="chip bad">Annullato</span>' : act ? `<button class="btn bad sm" data-a="runvoidt" data-t="${t.id}">Annulla torneo</button>` : ''}</div>
+    ${t.status === 'annulled' && t.annulled_reason ? `<p class="why">${esc(t.annulled_reason)}</p>` : ''}<div class="lst" style="margin-top:8px">${ms.map(m => rmLine(m, act && t.status === 'active')).join('') || '<div class="arow"><small class="mute">Nessuna partita</small></div>'}</div></div>`; };
+function paneRun() {
+  const reps = X.rep.map(r => { const t = X.all.find(x => x.id === r.tournament_id), m = r.match_id && X.rms.find(x => x.id === r.match_id);
+    return `<div class="card mcard todo"><b>⚑ ${esc(nick(r.reporter_id))} segnala ${m ? 'una partita' : 'il torneo'} di ${esc(t ? nick(t.user_id) : '?')}</b><small class="mute" style="display:block">${when(r.created_at)}</small><p class="why">“${esc(r.reason)}”</p>
+      ${t ? `<div class="rpt">${m ? rmLine(m, false) : ''}<small class="mute">${esc(t.store)} · ${t.played_on} · ${esc(t.format)}</small></div>` : ''}
+      <div class="ctl">${m && m.status === 'active' ? `<button class="btn bad sm" data-a="runvoid" data-m="${m.id}">Annulla la partita</button>` : ''}${t && t.status === 'active' ? `<button class="btn bad sm" data-a="runvoidt" data-t="${t.id}">Annulla il torneo</button>` : ''}<button class="btn sm" data-a="rundis" data-id="${r.id}">Segnalazione infondata</button></div></div>`; }).join('');
+  return `<h2 class="sec">Segnalazioni da controllare</h2>${reps || '<div class="empty">Nessuna segnalazione aperta.</div>'}
+    <h2 class="sec">Ultimi tornei registrati</h2><p class="mute small" style="margin:-4px 2px 10px">Annullare un torneo o una partita ricalcola l’Elo del formato come se non ci fossero mai stati. Le note dei giocatori le vede solo lo staff.</p>
+    ${X.tours.map(t => tLine(t, true)).join('') || '<div class="empty">Nessun torneo RUN.</div>'}`;
+}
+/* premi: obiettivi stagionali, premi fisici, badge speciali */
+const METRIC = { run_tournaments: 'Tornei RUN giocati', run_matches: 'Partite RUN giocate', run_wins: 'Partite RUN vinte', run_stores: 'Negozi diversi', run_undefeated: 'Tornei RUN senza sconfitte (min. 3 turni)', ladder_matches: 'Sfide giocate', ladder_wins: 'Sfide vinte', reach_tier: 'Rango raggiunto (2 Paladino … 6 Vertex)' };
+const KINDS = { top: 'Classifica', objective: 'Obiettivi', raffle: 'Estrazione', other: 'Altro' };
+const objForm = o => `<div class="card grp"><h3>${o ? '🎯 ' + esc(o.title) : '＋ Nuovo obiettivo'}</h3><div class="ed" data-obj="${o ? o.id : ''}">
+  <div class="full"><label>Titolo</label><input class="in" name="title" maxlength="60" value="${esc(o ? o.title : '')}" placeholder="Es. Gioca 3 tornei RUN"></div>
+  <div class="full"><label>Descrizione</label><input class="in" name="description" maxlength="200" value="${esc(o ? o.description || '' : '')}"></div>
+  <div class="full"><label>Cosa conta</label><select class="in" name="metric">${Object.entries(METRIC).map(([k, l]) => `<option value="${k}"${o && o.metric === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+  <div><label>Traguardo</label><input class="in" name="target" type="number" min="1" value="${o ? o.target : 3}"></div>
+  <div><label>Premio (BC)</label><input class="in" name="reward_bc" type="number" min="0" value="${o ? o.reward_bc : 500}"></div>
+  <div><label>Formato</label><select class="in" name="format"><option value="">Tutti</option>${['Advanced', 'Edison'].map(f => `<option${o && o.format === f ? ' selected' : ''}>${f}</option>`).join('')}</select></div>
+  <div><label>Stagione</label><select class="in" name="season"><option value="">Ogni stagione</option>${SEA ? `<option value="${SEA.number}"${o && o.season === SEA.number ? ' selected' : ''}>Solo la ${SEA.number} · ${esc(SEA.name)}</option>` : ''}</select></div>
+  <div><label>Ordine</label><input class="in" name="sort" type="number" value="${o ? o.sort : 0}"></div>
+  <div class="ck"><input type="checkbox" name="active"${!o || o.active ? ' checked' : ''} id="oa-${o ? o.id : 'n'}"><label for="oa-${o ? o.id : 'n'}" style="margin:0;font-size:.86rem;color:var(--tx)">Attivo</label></div>
+  <div class="full"><button class="btn ${o ? '' : 'gold'} sm" data-a="objsave" data-id="${o ? o.id : ''}">${o ? 'Salva le modifiche' : 'Crea l’obiettivo'}</button></div></div></div>`;
+const users = sel => [...P.values()].sort((a, b) => a.nickname.localeCompare(b.nickname)).map(u => `<option value="${u.id}"${u.id === sel ? ' selected' : ''}>${esc(u.nickname)}</option>`).join('');
+const przForm = p => `<div class="card grp"><h3>${p ? esc(p.icon) + ' ' + esc(p.title) : '＋ Nuovo premio fisico'}</h3><div class="ed" data-prz="${p ? p.id : ''}">
+  <div class="full"><label>Premio</label><input class="in" name="title" maxlength="80" value="${esc(p ? p.title : '')}" placeholder="Es. Box di buste dell’ultima espansione"></div>
+  <div class="full"><label>Come si vince</label><input class="in" name="description" maxlength="400" value="${esc(p ? p.description || '' : '')}" placeholder="Es. Al 1º classificato Advanced a fine stagione"></div>
+  <div><label>Icona</label><input class="in" name="icon" maxlength="8" value="${esc(p ? p.icon : '🎁')}"></div>
+  <div><label>Tipo</label><select class="in" name="kind">${Object.entries(KINDS).map(([k, l]) => `<option value="${k}"${p && p.kind === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+  <div><label>Ordine</label><input class="in" name="sort" type="number" value="${p ? p.sort : 0}"></div>
+  <div class="ck"><input type="checkbox" name="active"${!p || p.active ? ' checked' : ''} id="pa-${p ? p.id : 'n'}"><label for="pa-${p ? p.id : 'n'}" style="margin:0;font-size:.86rem;color:var(--tx)">Visibile nell’app</label></div>
+  <div class="full"><button class="btn ${p ? '' : 'gold'} sm" data-a="przsave" data-id="${p ? p.id : ''}">${p ? 'Salva le modifiche' : 'Pubblica il premio'}</button></div>
+  ${p ? `<div class="full" style="border-top:1px solid var(--line);padding-top:10px"><label>Vincitore</label><select class="in" id="pw-${p.id}"><option value="">— nessuno —</option>${users(p.winner_id)}</select></div>
+  <div class="ck"><input type="checkbox" id="pd-${p.id}"${p.delivered_at ? ' checked' : ''}><label for="pd-${p.id}" style="margin:0;font-size:.86rem;color:var(--tx)">Consegnato</label></div>
+  <div><button class="btn sm" data-a="przwin" data-id="${p.id}">Salva vincitore</button></div>` : ''}</div></div>`;
+function panePremi() {
+  if (!X.objs) return '<div class="empty" style="margin-top:14px"><b>Manca la migrazione 069</b>Esegui black-market-vertex-premi.sql nel SQL Editor di Supabase.</div>';
+  return `<h2 class="sec">Obiettivi della stagione</h2><p class="mute small" style="margin:-4px 2px 6px">Si contano dall’inizio della stagione in corso; i BC si riscuotono dal Profilo, una volta per stagione.</p>${X.objs.map(objForm).join('')}${objForm(null)}
+    <h2 class="sec">Premi fisici in palio</h2><p class="mute small" style="margin:-4px 2px 6px">Gadget, box di buste, tappetini: li vedono tutti in Classifica. Il vincitore riceve una notifica.</p>${X.prz.map(przForm).join('')}${przForm(null)}
+    <h2 class="sec">Badge speciali</h2><div class="card grp"><p>Badge che si assegnano a mano, per meriti o eventi.</p><div class="ed"><div><label>Duellante</label><select class="in" id="bu">${users()}</select></div><div><label>Badge</label><select class="in" id="bk">${X.bdg.map(b => `<option value="${b.key}">${esc(b.icon)} ${esc(b.name)}</option>`).join('')}</select></div>
+      <div class="full"><button class="btn gold sm" data-a="award">Assegna il badge</button></div></div></div>`;
+}
+const edv = el => Object.fromEntries([...el.querySelectorAll('[name]')].map(i => [i.name, i.type === 'checkbox' ? i.checked : i.value.trim()]));
 function paneUtenti(mail, ov) {
   const f = filter.toLowerCase(), users = [...P.values()].filter(u => !f || u.nickname.toLowerCase().includes(f) || String(mail.get(u.id) || '').toLowerCase().includes(f)).sort((a, b) => a.nickname.localeCompare(b.nickname));
   return `<input class="in search" id="uq" type="search" placeholder="Cerca per nickname o email" value="${esc(filter)}" aria-label="Cerca utenti">
@@ -192,7 +265,7 @@ function paneSet() {
       : `<input class="in" type="number" inputmode="numeric" min="0" step="1" id="s-${k}" value="${S[k]}" aria-label="${esc(l)}"><button class="btn sm" data-a="save" data-k="${k}">Salva</button>`}</div></div>`).join('')}</div>`).join('')
     + `<div class="card grp sea"><h3>🌀 Stagione</h3>${SEA ? `<div class="season"><i class="live" aria-hidden="true"></i><span class="sn"><small>Stagione ${SEA.number} in corso</small><b>${esc(SEA.name)}</b></span><span class="sd">dal<br><b>${when(SEA.started_at)}</b></span></div>
       <div class="row"><input class="in" id="sea-name" maxlength="32" placeholder="Nuovo nome della stagione" value="${esc(SEA.name)}" aria-label="Nome della stagione"><button class="btn sm" data-a="seaname">Rinomina</button></div>` : '<p>Esegui la migrazione 067 per dare un nome alle stagioni.</p>'}
-      <p style="margin:16px 0 8px">Una nuova stagione azzera vittorie, pareggi, sconfitte ed Elo di tutti e riporta ogni duellante a Sentinella. Partite, BC e scommesse restano.</p>
+      <p style="margin:16px 0 8px">Aprire una nuova stagione chiude quella in corso: i primi di ogni formato entrano nell’Albo d’oro e ricevono BC e badge (vedi «Fine stagione»). Poi l’Elo e le statistiche di sfide e RUN di tutti ripartono da zero. Partite, tornei, BC e scommesse restano.</p>
       <div class="row"><input class="in" id="sea-new" maxlength="32" placeholder="Nome della stagione ${SEA ? SEA.number + 1 : 'nuova'}" aria-label="Nome della nuova stagione"><button class="btn bad" data-a="season">Apri nuova stagione</button></div></div>`
     + `<div class="card grp"><h3>📡 Notifiche push</h3><p>Chiave pubblica VAPID per inviare notifiche sul telefono.</p><div class="row"><input class="in" id="vk" placeholder="Incolla la chiave pubblica" autocomplete="off"><button class="btn sm" data-a="vapid">Salva chiave</button></div></div>`;
 }
@@ -217,9 +290,19 @@ const A = {
   seaname: async () => { const n = document.getElementById('sea-name').value.trim(); if (n.length < 2) { toast('Il nome deve avere almeno 2 caratteri.', 1); return; } if (SEA && n === SEA.name) { toast('Nome invariato.'); return; }
     const why = await reason('Rinomina la stagione', `«${esc(SEA ? SEA.name : '')}» diventa «${esc(n)}».`, 'Rinomina'); if (!why) return; await rpc('admin_ladder_season_rename', { p_name: n, p_reason: why }); toast('Stagione rinominata.'); },
   season: async () => { const n = document.getElementById('sea-new').value.trim(); if (n.length < 2) { toast('Scrivi il nome della nuova stagione.', 1); document.getElementById('sea-new').focus(); return; }
-    const why = await reason(`Apri la stagione «${esc(n)}»`, 'Vittorie, pareggi, sconfitte ed Elo di <b>tutti</b> tornano a zero e ogni duellante riparte da Sentinella. Non si può annullare.', 'Azzera e apri', 1); if (!why) return;
+    const why = await reason(`Apri la stagione «${esc(n)}»`, 'Prima si assegnano premi e Albo d’oro della stagione che finisce, poi Elo e statistiche di <b>tutti</b> ripartono da zero. Non si può annullare.', 'Azzera e apri', 1); if (!why) return;
     const r = await rpc('admin_ladder_new_season', { p_name: n, p_reason: why }); toast(`Stagione ${r.number} · ${r.name} aperta: ${r.ranks} iscrizioni azzerate.`); },
   vapid: async () => { const k = document.getElementById('vk').value.trim(); if (!k) { toast('Incolla la chiave pubblica.', 1); return; } const why = await reason('Chiave per le notifiche push', '', 'Salva'); if (!why) return; await rpc('admin_set_push_key', { p_key: k, p_reason: why }); toast('Chiave salvata.'); },
+  runvoid: async b => { const why = await reason('Annulla la partita RUN', 'L’Elo del giocatore viene ricalcolato come se non fosse mai stata giocata. Il giocatore riceve una notifica.', 'Annulla partita', 1); if (!why) return; await rpc('admin_run_annul', { p_tournament: null, p_match: b.dataset.m, p_reason: why }); toast('Partita annullata, Elo ricalcolato.'); },
+  runvoidt: async b => { const why = await reason('Annulla il torneo RUN', 'Tutte le sue partite smettono di contare e l’Elo viene ricalcolato. Il giocatore riceve una notifica.', 'Annulla torneo', 1); if (!why) return; await rpc('admin_run_annul', { p_tournament: b.dataset.t, p_match: null, p_reason: why }); toast('Torneo annullato, Elo ricalcolato.'); },
+  rundis: async b => { const why = await reason('Segnalazione infondata', 'Il risultato resta valido.', 'Archivia'); if (!why) return; await rpc('admin_run_report_dismiss', { p_id: b.dataset.id, p_reason: why }); toast('Segnalazione archiviata.'); },
+  objsave: async b => { const v = edv(b.closest('[data-obj]')); if (v.title.length < 3) { toast('Scrivi un titolo.', 1); return 'keep'; } const why = await reason(b.dataset.id ? 'Modifica obiettivo' : 'Nuovo obiettivo', esc(v.title), 'Salva'); if (!why) return 'keep';
+    await rpc('admin_vx_objective_save', { p_id: b.dataset.id || null, p_title: v.title, p_description: v.description || null, p_metric: v.metric, p_target: +v.target, p_format: v.format || null, p_reward_bc: +v.reward_bc || 0, p_season: v.season ? +v.season : null, p_active: v.active, p_sort: +v.sort || 0, p_reason: why }); toast('Obiettivo salvato.'); },
+  przsave: async b => { const v = edv(b.closest('[data-prz]')); if (v.title.length < 3) { toast('Scrivi il nome del premio.', 1); return 'keep'; } const why = await reason(b.dataset.id ? 'Modifica premio' : 'Nuovo premio', esc(v.title), 'Salva'); if (!why) return 'keep';
+    await rpc('admin_vx_prize_save', { p_id: b.dataset.id || null, p_title: v.title, p_description: v.description || null, p_icon: v.icon || null, p_kind: v.kind, p_season: SEA ? SEA.number : null, p_sort: +v.sort || 0, p_active: v.active, p_reason: why }); toast('Premio salvato.'); },
+  przwin: async b => { const id = b.dataset.id, w = document.getElementById('pw-' + id).value || null, d = document.getElementById('pd-' + id).checked; const why = await reason('Vincitore del premio', w ? esc(nick(w)) + (d ? ' · consegnato' : '') : 'Nessun vincitore', 'Salva'); if (!why) return 'keep';
+    await rpc('admin_vx_prize_winner', { p_id: id, p_winner: w, p_note: null, p_delivered: d, p_reason: why }); toast('Vincitore salvato.'); },
+  award: async () => { const u = document.getElementById('bu').value, k = document.getElementById('bk').value; const why = await reason(`Badge a ${esc(nick(u))}`, 'Il duellante riceve una notifica.', 'Assegna'); if (!why) return 'keep'; await rpc('admin_vx_award', { p_user: u, p_key: k, p_reason: why }); toast('Badge assegnato.'); },
   export: async () => { const d = await rpc('admin_export', {}), l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], { type: 'application/json' })); l.download = 'vertex-storico-' + new Date().toLocaleDateString('sv') + '.json'; l.click(); return 'keep'; }
 };
 function amount(who) {
@@ -252,7 +335,7 @@ async function boot() {
   if (!session) { gate('Accesso richiesto', 'Entra nell’app con il tuo account amministratore, poi torna qui.'); return; }
   try { await load(); } catch (e) { gate('Database non raggiungibile', esc(e.message)); return; }
   me = P.get(session.user.id);
-  if (!me || me.role !== 'admin') { gate('Area riservata', 'Questo pannello è solo per gli amministratori. I moderatori decidono le sfide contestate dal Profilo dell’app.'); return; }
+  if (!me || !['admin', 'moderator'].includes(me.role)) { gate('Area riservata', 'Questo pannello è solo per lo staff del Tempio.'); return; }
   go();
 }
 if (!window.supabase) { gate('Connessione assente', 'Controlla la rete e ricarica la pagina.'); return; }
