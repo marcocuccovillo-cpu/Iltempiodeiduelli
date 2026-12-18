@@ -255,7 +255,7 @@ function newChallenge(pre, promo) {
     <div id="nb"></div>
     <label class="f" for="q">Avversario</label><input class="in" id="q" placeholder="Cerca un duellante…" autocomplete="off">
     <div class="pick" id="pl"></div>
-    <label class="f" for="ms">Messaggio (facoltativo)</label><input class="in" id="ms" maxlength="140" placeholder="Es. Sabato al negozio?">
+    <label class="f" for="ms">Messaggio (facoltativo)</label><input class="in" id="ms" maxlength="140">
     <div class="row" style="margin-top:16px"><button class="btn gold" id="go">⚔️ Invia la sfida</button><button class="btn" data-close>Annulla</button></div>`, (pn, close) => {
     const pl = pn.querySelector('#pl'), qi = pn.querySelector('#q'), nb = pn.querySelector('#nb'), go = pn.querySelector('#go');
     const draw = () => { const mine = rk(me.id, f), t = qi.value.trim().toLowerCase();
@@ -367,8 +367,6 @@ function betSheet(btn) {
 
 /* ---------- RUN: il registro dei tornei ---------- */
 let RT = [], RMM = [], RFEED = [];
-const DECKS = ['Snake-Eye', 'Yubel', 'Tenpai Dragon', 'Labrynth', 'Fiendsmith', 'Branded', 'Ryzeal', 'Maliss', 'Blue-Eyes', 'Dark Magician', 'Kashtira', 'Purrely'];
-const uniq = a => [...new Set(a.filter(Boolean).map(s => s.trim()))].sort((x, y) => x.localeCompare(y, 'it'));
 const oppName = m => m.opp_user ? nick(m.opp_user) : m.opp_name;
 function rec(ms) { const a = ms.filter(m => m.status === 'active'); return { w: a.filter(m => m.result === 'win').length, l: a.filter(m => m.result === 'loss').length, d: a.filter(m => m.result === 'draw').length, e: a.reduce((s, m) => s + (m.elo_delta || 0), 0) }; }
 function rmRow(m, mine, open) {
@@ -414,14 +412,13 @@ async function rtSheet(id) {
   sheet(`<h3>🏁 Torneo RUN</h3>${tCard(t, ms.filter(m => m.status !== 'removed'), mine)}<p class="mute small" style="margin:10px 0 0">${mine ? 'Le note le vedi solo tu.' : 'Se un risultato non è vero, segnalalo: lo staff controlla e può annullarlo. Le partite RUN non cambiano il tuo Elo.'}</p><button class="btn full" data-close style="margin-top:12px">Chiudi</button>`);
 }
 function newTournament() {
-  const stores = uniq([...RT, ...RFEED].map(t => t.store)), decks = uniq([...RT.map(t => t.deck), ...RMM.map(m => m.opp_deck), ...DECKS]);
   let f = fmt;
   sheet(`<h3>🏁 Torneo di oggi</h3><p class="mute small" style="margin:0">Data: <b>${new Date().toLocaleDateString('it-IT', { timeZone: 'Europe/Rome', weekday: 'long', day: 'numeric', month: 'long' })}</b>. Si registrano solo i tornei del giorno: niente date passate.</p>
     <label class="f">Formato</label><div class="seg" id="fm">${FORMATS.map(x => `<button type="button" data-f="${x}" aria-pressed="${x === f}">${x}</button>`).join('')}</div>
-    <label class="f" for="st">Negozio</label><input class="in" id="st" list="stl" maxlength="60" placeholder="Es. Games Academy Bologna" autocomplete="off"><datalist id="stl">${stores.map(s => `<option value="${esc(s)}">`).join('')}</datalist>
-    <label class="f" for="nm">Nome del torneo (facoltativo)</label><input class="in" id="nm" maxlength="60" placeholder="Es. Torneo del venerdì">
-    <label class="f" for="dk">Il tuo deck</label><input class="in" id="dk" list="dkl" maxlength="60" placeholder="Es. Snake-Eye" autocomplete="off"><datalist id="dkl">${decks.map(s => `<option value="${esc(s)}">`).join('')}</datalist>
-    <label class="f" for="np">Partecipanti (facoltativo)</label><input class="in" id="np" type="number" inputmode="numeric" min="2" max="512" placeholder="Es. 16">
+    <label class="f" for="st">Negozio</label><input class="in" id="st" maxlength="60" autocomplete="off">
+    <label class="f" for="nm">Nome del torneo (facoltativo)</label><input class="in" id="nm" maxlength="60">
+    <label class="f" for="dk">Il tuo deck</label><input class="in" id="dk" maxlength="60" autocomplete="off">
+    <label class="f" for="np">Partecipanti (facoltativo)</label><input class="in" id="np" type="number" inputmode="numeric" min="2" max="512">
     <div class="row" style="margin-top:16px"><button class="btn gold" id="go">Registra il torneo</button><button class="btn" data-close>Annulla</button></div>`, (pn, close) => {
     const fm = pn.querySelector('#fm'); fm.onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; f = b.dataset.f; fm.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
     const last = RT[0]; if (last) pn.querySelector('#dk').value = last.deck;
@@ -434,16 +431,16 @@ function newTournament() {
 }
 function matchSheet(tid) {
   const t = RT.find(x => x.id === tid); if (!t) return;
-  const n = RMM.filter(m => m.tournament_id === tid && m.status === 'active').length, decks = uniq([...RT.map(x => x.deck), ...RMM.map(m => m.opp_deck), ...DECKS]);
+  const n = RMM.filter(m => m.tournament_id === tid && m.status === 'active').length;
   let opp = null, die = null, sc = null;
   const SC7 = ['2-0', '2-1', '1-0', '1-1', '0-0', '0-1', '1-2', '0-2'];
   sheet(`<h3>Turno ${n + 1}</h3><p class="mute small" style="margin:0">${esc(t.store)} · ${esc(t.format)} · al meglio di 3. Conta solo per il tuo Elo.</p>
-    <label class="f" for="md">Il tuo deck</label><input class="in" id="md" list="dkl2" maxlength="60" value="${esc(t.deck)}">
+    <label class="f" for="md">Il tuo deck</label><input class="in" id="md" maxlength="60" value="${esc(t.deck)}">
     <label class="f" for="oq">Avversario</label><input class="in" id="oq" maxlength="40" placeholder="Nome, oppure cerca un duellante iscritto" autocomplete="off"><div class="pick" id="ol"></div>
-    <label class="f" for="od">Deck dell’avversario</label><input class="in" id="od" list="dkl2" maxlength="60" placeholder="Es. Yubel" autocomplete="off"><datalist id="dkl2">${decks.map(s => `<option value="${esc(s)}">`).join('')}</datalist>
+    <label class="f" for="od">Deck dell’avversario</label><input class="in" id="od" maxlength="60" autocomplete="off">
     <label class="f">Lancio del dado</label><div class="tri" id="dw"><button type="button" class="btn sm" data-v="1">🎲 Vinto</button><button type="button" class="btn sm" data-v="0">Perso</button><button type="button" class="btn sm" data-v="">Non ricordo</button></div>
     <label class="f">Risultato (dal tuo punto di vista)</label><div class="opt7" id="sc">${SC7.map(s => { const [a, b] = s.split('-').map(Number); return `<button type="button" class="btn sm ${a > b ? 'good' : a < b ? 'bad' : ''}" data-s="${s}">${s}</button>`; }).join('')}</div>
-    <label class="f" for="nt">Note (facoltative, le vedi solo tu)</label><textarea class="in" id="nt" maxlength="500" rows="3" placeholder="Side deck, giocate chiave, cosa migliorare…"></textarea>
+    <label class="f" for="nt">Note (facoltative, le vedi solo tu)</label><textarea class="in" id="nt" maxlength="500" rows="3"></textarea>
     <div class="row" style="margin-top:16px"><button class="btn gold" id="go">Salva la partita</button><button class="btn" data-close>Annulla</button></div>`, (pn, close) => {
     const oq = pn.querySelector('#oq'), ol = pn.querySelector('#ol');
     const draw = () => { const s = oq.value.trim().toLowerCase();
