@@ -6,7 +6,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=4" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vertex.css?v=3">
+<link rel="stylesheet" href="vertex.css?v=4">
 <style>
 /* solo pannello amministratore: il resto della grafica è in vertex.css */
 .wrap.adm{max-width:760px;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
@@ -17,7 +17,7 @@
 .seg.tabs4{margin-top:18px;position:sticky;top:calc(62px + env(safe-area-inset-top));z-index:20;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .sea .row .in{flex:1 1 180px}.sea .season{margin:4px 0 12px}
 .seg.tabs4 button{font-size:.78rem;padding:0 4px}
-.seg.tabs4{display:grid;grid-template-columns:repeat(3,1fr)}@media(min-width:620px){.seg.tabs4{grid-template-columns:repeat(6,1fr)}}
+.seg.tabs4{display:grid;grid-template-columns:repeat(3,1fr)}@media(min-width:620px){.seg.tabs4{grid-template-columns:repeat(auto-fit,minmax(70px,1fr))}}
 .ed{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ed .full{grid-column:1/-1}.ed label{display:block;font-size:.72rem;color:var(--mu);margin:0 0 3px}.ed .in{width:100%;min-height:40px}
 .ed .ck{display:flex;align-items:center;gap:8px;font-size:.86rem}.rpt{border-left:2px solid var(--mag);padding-left:10px;margin-top:8px}
 .arow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}.arow:first-child{border-top:0}
@@ -160,30 +160,33 @@ async function render() {
     q(sb.from('wallet_reconciliation_v').select('ok')).catch(() => null),
     q(sb.from('audit_logs').select('*').order('id', { ascending: false }).limit(40)).catch(() => []),
     rpc('admin_user_overview', {}).catch(() => null)]);
-  const [rep, tours, objs, prz, bdg] = await Promise.all([
+  const [rep, tours, objs, prz, bdg, wks] = await Promise.all([
     q(sb.from('run_reports').select('*').eq('status', 'open').order('created_at')).catch(() => []),
     q(sb.from('run_tournaments').select('*').order('created_at', { ascending: false }).limit(25)).catch(() => []),
     q(sb.from('vx_objectives').select('*').order('sort')).catch(() => null),
     q(sb.from('vx_prizes').select('*').order('sort')).catch(() => null),
-    q(sb.from('vx_badges').select('*').eq('manual', true).order('sort')).catch(() => [])]);
+    q(sb.from('vx_badges').select('*').eq('manual', true).order('sort')).catch(() => []),
+    q(sb.from('run_weeklies_v').select('*').order('weekday').order('start_time')).catch(() => null)]);
   const tids = [...new Set([...tours.map(t => t.id), ...rep.map(r => r.tournament_id)])];
   const rms = tids.length ? await q(sb.from('run_matches').select('*').in('tournament_id', tids).order('round')).catch(() => []) : [];
   const xt = rep.filter(r => !tours.some(t => t.id === r.tournament_id)).map(r => r.tournament_id);
   const more = xt.length ? await q(sb.from('run_tournaments').select('*').in('id', [...new Set(xt)])).catch(() => []) : [];
-  X = { rep, tours, all: [...tours, ...more], rms, objs, prz, bdg };
+  X = { rep, tours, all: [...tours, ...more], rms, objs, prz, bdg, wks: wks && (me.role === 'admin' ? wks : wks.filter(w => w.created_by === me.id)) };
   const disp = open.filter(m => m.status === 'disputed'), stuck = open.filter(m => m.status === 'reported' || m.status === 'accepted'), bad = rec ? rec.filter(r => !r.ok).length : null;
   const enrolled = new Set(RS.map(r => r.user_id)).size, mail = new Map((ov || []).map(x => [x.id, x.email]));
-  const T = me.role === 'admin' ? { sfide: ['Sfide', disp.length], run: ['RUN', X.rep.length], premi: ['Premi', 0], utenti: ['Utenti', 0], impostazioni: ['Regole', 0], registro: ['Registro', 0] } : { sfide: ['Sfide', disp.length], run: ['RUN', X.rep.length] };
-  if (!T[tab]) tab = 'run';
-  $app.innerHTML = top() + `<h1 class="pg">Pannello <em>amministratore</em></h1>
+  const T = me.role === 'admin' ? { sfide: ['Sfide', disp.length], run: ['RUN', X.rep.length], settimanali: ['Settimanali', 0], premi: ['Premi', 0], utenti: ['Utenti', 0], impostazioni: ['Regole', 0], registro: ['Registro', 0] }
+    : me.role === 'organizer' ? { settimanali: ['Settimanali', 0] } : { sfide: ['Sfide', disp.length], run: ['RUN', X.rep.length] };
+  if (!T[tab]) tab = Object.keys(T)[me.role === 'moderator' ? 1 : 0];
+  const org = me.role === 'organizer';
+  $app.innerHTML = top() + `<h1 class="pg">Pannello <em>${org ? 'organizzatore' : 'amministratore'}</em></h1>
     <p class="lead" style="margin:0">Ogni intervento chiede una motivazione e finisce nel registro. Nulla viene cancellato.</p>
-    <div class="kpi"><div class="stat${disp.length ? ' ko' : ''}"><small>Contestate</small><b>${disp.length}</b><em>da decidere</em></div>
+    <div class="kpi"${org ? ' hidden' : ''}><div class="stat${disp.length ? ' ko' : ''}"><small>Contestate</small><b>${disp.length}</b><em>da decidere</em></div>
       <div class="stat"><small>Sfide aperte</small><b>${open.length}</b><em>${stuck.length} in corso</em></div>
       <div class="stat${X.rep.length ? ' ko' : ''}"><small>Segnalazioni RUN</small><b>${X.rep.length}</b><em>da controllare</em></div>
       <div class="stat"><small>Iscritti</small><b>${enrolled}</b><em>su ${P.size} account</em></div>
       <div class="stat${bad ? ' ko' : ''}"><small>Saldi</small><b>${bad == null ? '—' : bad ? bad : 'OK'}</b><em>${bad == null ? 'non disponibile' : bad ? 'non quadrano!' : 'tutti in quadratura'}</em></div></div>
     <div class="seg tabs4" role="tablist">${Object.entries(T).map(([k, [l, n]]) => `<button data-tab="${k}" role="tab" aria-pressed="${tab === k}">${l}${n ? ` (${n})` : ''}</button>`).join('')}</div>
-    <div id="pane">${tab === 'sfide' ? paneSfide(disp, stuck, closed) : tab === 'run' ? paneRun() : tab === 'premi' ? panePremi() : tab === 'utenti' ? paneUtenti(mail, ov) : tab === 'impostazioni' ? paneSet() : paneLog(au)}</div>`;
+    <div id="pane">${tab === 'sfide' ? paneSfide(disp, stuck, closed) : tab === 'run' ? paneRun() : tab === 'settimanali' ? paneWeekly() : tab === 'premi' ? panePremi() : tab === 'utenti' ? paneUtenti(mail, ov) : tab === 'impostazioni' ? paneSet() : paneLog(au)}</div>`;
 }
 
 const mHead = m => `<div class="mt"><div class="p">${av(m.challenger_id, m.format)}<b>${esc(nick(m.challenger_id))}</b></div><span class="vs">VS</span><div class="p r">${av(m.opponent_id, m.format)}<b>${esc(nick(m.opponent_id))}</b></div></div>
@@ -246,6 +249,27 @@ function panePremi() {
     <h2 class="sec">Badge speciali</h2><div class="card grp"><p>Badge che si assegnano a mano, per meriti o eventi.</p><div class="ed"><div><label>Duellante</label><select class="in" id="bu">${users()}</select></div><div><label>Badge</label><select class="in" id="bk">${X.bdg.map(b => `<option value="${b.key}">${esc(b.icon)} ${esc(b.name)}</option>`).join('')}</select></div>
       <div class="full"><button class="btn gold sm" data-a="award">Assegna il badge</button></div></div></div>`;
 }
+const DAYS = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
+const dIt = d => new Date(d + 'T12:00:00Z').toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' });
+const wkForm = w => `<div class="card grp"><h3>${w ? '📅 ' + esc(w.store) + (w.active ? '' : ' <span class="chip">Sospeso</span>') : '＋ Nuovo torneo settimanale'}</h3>
+  ${w && w.active && w.next_on ? `<p>Prossimo: <b>${dIt(w.next_on)}</b> alle ${String(w.start_time).slice(0, 5)} · <b>${w.signups}</b>${w.capacity ? '/' + w.capacity : ''} iscritti${w.last_count ? ` · la volta scorsa ${w.last_count}` : ''}${me.role === 'admin' && w.created_by ? ` · creato da ${esc(nick(w.created_by))}` : ''}</p>
+  <div class="row" style="margin:0 0 10px"><button class="btn bad sm" data-a="wkskip" data-id="${w.id}" data-d="${w.next_on}">Salta il ${dIt(w.next_on)}</button>${(w.skips || []).map(d => `<button class="btn sm" data-a="wkunskip" data-id="${w.id}" data-d="${d}">Ripristina il ${dIt(d)}</button>`).join('')}</div>` : ''}
+  <div class="ed" data-wk="${w ? w.id : ''}">
+  <div class="full"><label>Negozio</label><input class="in" name="store" maxlength="60" value="${esc(w ? w.store : '')}"></div>
+  <div class="full"><label>Nome del torneo (facoltativo)</label><input class="in" name="name" maxlength="60" value="${esc(w ? w.name || '' : '')}"></div>
+  <div><label>Formato</label><select class="in" name="format">${['Advanced', 'Edison'].map(f => `<option${w && w.format === f ? ' selected' : ''}>${f}</option>`).join('')}</select></div>
+  <div><label>Giorno</label><select class="in" name="weekday">${DAYS.map((d, i) => `<option value="${i + 1}"${w && w.weekday === i + 1 ? ' selected' : ''}>${d}</option>`).join('')}</select></div>
+  <div><label>Ora d’inizio</label><input class="in" name="start" type="time" value="${w ? String(w.start_time).slice(0, 5) : '20:30'}"></div>
+  <div><label>Posti (vuoto = senza limite)</label><input class="in" name="capacity" type="number" min="2" max="512" value="${w && w.capacity ? w.capacity : ''}"></div>
+  <div><label>Quota (facoltativa)</label><input class="in" name="fee" maxlength="40" value="${esc(w ? w.fee || '' : '')}"></div>
+  <div class="ck"><input type="checkbox" name="active"${!w || w.active ? ' checked' : ''} id="wa-${w ? w.id : 'n'}"><label for="wa-${w ? w.id : 'n'}" style="margin:0;font-size:.86rem;color:var(--tx)">Attivo</label></div>
+  <div class="full"><label>Note per i giocatori (facoltative)</label><textarea class="in" name="notes" maxlength="300" rows="2">${esc(w ? w.notes || '' : '')}</textarea></div>
+  <div class="full"><button class="btn ${w ? '' : 'gold'} sm" data-a="wksave" data-id="${w ? w.id : ''}">${w ? 'Salva le modifiche' : 'Crea il torneo'}</button></div></div></div>`;
+function paneWeekly() {
+  if (!X.wks) return '<div class="empty" style="margin-top:14px"><b>Manca la migrazione 070</b>Esegui black-market-run-settimanali.sql nel SQL Editor di Supabase.</div>';
+  return `<h2 class="sec">Tornei settimanali dei negozi</h2><p class="mute small" style="margin:-4px 2px 6px">I duellanti si iscrivono alla prossima data fino all’ora d’inizio e vedono quanti saranno. Il giorno del torneo registrano i risultati RUN da lì. Saltare una data o cambiare giorno avvisa gli iscritti.${me.role === 'organizer' ? ' Vedi e modifichi solo i tornei che hai creato tu.' : ''}</p>
+    ${X.wks.map(wkForm).join('')}${wkForm(null)}`;
+}
 const edv = el => Object.fromEntries([...el.querySelectorAll('[name]')].map(i => [i.name, i.type === 'checkbox' ? i.checked : i.value.trim()]));
 function paneUtenti(mail, ov) {
   const f = filter.toLowerCase(), users = [...P.values()].filter(u => !f || u.nickname.toLowerCase().includes(f) || String(mail.get(u.id) || '').toLowerCase().includes(f)).sort((a, b) => a.nickname.localeCompare(b.nickname));
@@ -302,6 +326,13 @@ const A = {
     await rpc('admin_vx_prize_save', { p_id: b.dataset.id || null, p_title: v.title, p_description: v.description || null, p_icon: v.icon || null, p_kind: v.kind, p_season: SEA ? SEA.number : null, p_sort: +v.sort || 0, p_active: v.active, p_reason: why }); toast('Premio salvato.'); },
   przwin: async b => { const id = b.dataset.id, w = document.getElementById('pw-' + id).value || null, d = document.getElementById('pd-' + id).checked; const why = await reason('Vincitore del premio', w ? esc(nick(w)) + (d ? ' · consegnato' : '') : 'Nessun vincitore', 'Salva'); if (!why) return 'keep';
     await rpc('admin_vx_prize_winner', { p_id: id, p_winner: w, p_note: null, p_delivered: d, p_reason: why }); toast('Vincitore salvato.'); },
+  wksave: async b => { const v = edv(b.closest('[data-wk]')); if (v.store.length < 2) { toast('Scrivi il nome del negozio.', 1); return 'keep'; } if (!v.start) { toast('Scegli l’ora d’inizio.', 1); return 'keep'; }
+    const why = await reason(b.dataset.id ? 'Modifica torneo settimanale' : 'Nuovo torneo settimanale', `${esc(v.store)} · ogni ${DAYS[+v.weekday - 1].toLowerCase()} alle ${esc(v.start)}${b.dataset.id ? '. Se cambi giorno o sospendi il torneo, gli iscritti vengono avvisati e tolti.' : ''}`, 'Salva'); if (!why) return 'keep';
+    await rpc('admin_run_weekly_save', { p_id: b.dataset.id || null, p_store: v.store, p_name: v.name || null, p_format: v.format, p_weekday: +v.weekday, p_start: v.start, p_capacity: +v.capacity || null, p_fee: v.fee || null, p_notes: v.notes || null, p_active: v.active, p_reason: why }); toast('Torneo settimanale salvato.'); },
+  wkskip: async b => { const why = await reason(`Salta il ${dIt(b.dataset.d)}`, 'Quel giorno il torneo non si gioca: gli iscritti ricevono una notifica con la motivazione e la prossima data passa alla settimana dopo.', 'Salta la data', 1); if (!why) return;
+    const r = await rpc('admin_run_weekly_skip', { p_id: b.dataset.id, p_day: b.dataset.d, p_on: true, p_reason: why }); toast(`Data saltata: ${r.signups_removed} iscritti avvisati.`); },
+  wkunskip: async b => { const why = await reason(`Ripristina il ${dIt(b.dataset.d)}`, 'Il torneo torna in calendario; chi era iscritto deve iscriversi di nuovo.', 'Ripristina'); if (!why) return;
+    await rpc('admin_run_weekly_skip', { p_id: b.dataset.id, p_day: b.dataset.d, p_on: false, p_reason: why }); toast('Data ripristinata.'); },
   award: async () => { const u = document.getElementById('bu').value, k = document.getElementById('bk').value; const why = await reason(`Badge a ${esc(nick(u))}`, 'Il duellante riceve una notifica.', 'Assegna'); if (!why) return 'keep'; await rpc('admin_vx_award', { p_user: u, p_key: k, p_reason: why }); toast('Badge assegnato.'); },
   export: async () => { const d = await rpc('admin_export', {}), l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], { type: 'application/json' })); l.download = 'vertex-storico-' + new Date().toLocaleDateString('sv') + '.json'; l.click(); return 'keep'; }
 };
@@ -335,7 +366,7 @@ async function boot() {
   if (!session) { gate('Accesso richiesto', 'Entra nell’app con il tuo account amministratore, poi torna qui.'); return; }
   try { await load(); } catch (e) { gate('Database non raggiungibile', esc(e.message)); return; }
   me = P.get(session.user.id);
-  if (!me || !['admin', 'moderator'].includes(me.role)) { gate('Area riservata', 'Questo pannello è solo per lo staff del Tempio.'); return; }
+  if (!me || !['admin', 'moderator', 'organizer'].includes(me.role)) { gate('Area riservata', 'Questo pannello è solo per lo staff del Tempio.'); return; }
   go();
 }
 if (!window.supabase) { gate('Connessione assente', 'Controlla la rete e ricarica la pagina.'); return; }

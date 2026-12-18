@@ -348,3 +348,15 @@ h2.sec.rkh{font-family:var(--disp);letter-spacing:.22em}h2.sec.rkh span{text-sha
 .pod .pos{font:700 1.4rem var(--disp);color:#ffd84a;text-shadow:0 0 12px rgba(255,216,74,.6)}
 .recs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}.recs .stat b{font-size:1.25rem}.recs .stat em{display:block}
 @media(prefers-reduced-motion:reduce){.md>u::before,.md.mythic::before,.md.crown::before,.md.crown .rays,.avr[class*=" fr-"]::before,.ttlc.mythic,.ttlc.crown,.eloband .tr i{animation:none}}
+/* tornei settimanali */
+.card.wk{margin-top:10px;cursor:pointer;border-color:var(--line2)}.card.wk.in{border-color:rgba(61,255,168,.45);box-shadow:0 0 18px rgba(61,255,168,.12) inset}
+.card.wk.today{background:radial-gradient(120% 100% at 100% 0,rgba(62,240,255,.14),transparent 60%),rgba(6,10,22,.9)}
+.wk .wh{display:flex;gap:12px;align-items:center}.wk .wh .g{flex:1;min-width:0}.wk .wh .g b{font:700 1.05rem var(--disp)}
+.wk .wd{flex:none;width:54px;padding:6px 0;text-align:center;border:1px solid var(--line2);background:rgba(62,240,255,.06);clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.wk .wd small{display:block;font:700 .62rem var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--cy)}.wk .wd b{font:700 1rem var(--disp)}
+.wk .when{flex:none;font:700 .72rem var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--mu)}.wk.today .when{color:var(--cy);text-shadow:0 0 8px rgba(62,240,255,.6)}
+.wk .fmtc{color:var(--vio2)}
+.aff{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.aff .stack{display:flex;align-items:center}.aff .stack .avr{margin-right:-10px;transform:scale(.82)}.aff .stack i{font:700 .72rem var(--disp);color:var(--mu);margin-left:14px;font-style:normal}
+.aff .n{font-size:.86rem;margin-left:8px}.aff .n b{font:700 1.25rem var(--disp);color:var(--tx)}.aff .n small{color:var(--mu)}.aff>small{margin-left:auto;font-size:.74rem}
+.capb{height:5px;margin-top:8px;background:rgba(62,240,255,.08);overflow:hidden}.capb i{display:block;height:100%;background:linear-gradient(90deg,#8a6bff,#3ef0ff);box-shadow:0 0 8px #3ef0ff}
+.wk .wa2{margin-top:10px;align-items:center;gap:8px}.wk .wa2:empty{display:none}
