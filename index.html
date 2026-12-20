@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png?v=4" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vertex.css?v=4">
+<link rel="stylesheet" href="vertex.css?v=5">
 </head><body>
 <div class="wrap" id="app"><div class="boot"><div class="core"><i></i><i></i><img class="logo" src="vertex-logo.svg?v=1" alt=""></div><b>VERTEX</b><small>Sincronizzazione</small><span class="bar2"><i></i></span></div></div>
 <div class="tabs" id="tabs" hidden><nav aria-label="Sezioni">
@@ -422,13 +422,13 @@ function tCard(t, ms, mine) {
     <div class="rec">${r.w}-${r.l}-${r.d}<small>V-S-P</small>${mine ? `<div style="margin-top:4px">${dlt(r.e)}</div>` : ''}</div></div>
     ${t.status === 'annulled' ? `<p class="small" style="color:var(--bad);margin:8px 0 0">Annullato dallo staff${t.annulled_reason ? ': ' + esc(t.annulled_reason) : ''}</p>` : ''}
     <div class="rms">${ms.length ? ms.map(m => rmRow(m, mine, open)).join('') : '<p class="mute small" style="margin:0">Nessuna partita registrata.</p>'}</div>
-    ${open ? `<div class="row" style="margin-top:10px"><button class="btn gold" data-a="rmadd" data-t="${t.id}">＋ Partita</button><button class="btn sm" data-a="rtplace" data-t="${t.id}">🏅 Piazzamento</button></div>` : ''}
+    ${open ? `<div class="row" style="margin-top:10px"><button class="btn gold" data-a="rmadd" data-t="${t.id}">＋ Partita</button><button class="btn sm" data-a="rtplace" data-t="${t.id}">🏅 Piazzamento</button></div>${mine ? `<button type="button" class="lnk rdel" data-a="rtdel" data-t="${t.id}">🗑 Elimina il torneo</button>` : ''}` : ''}
     ${!mine && t.status === 'active' ? `<div class="row" style="margin-top:10px"><button class="btn sm" data-a="rtrep" data-t="${t.id}">⚑ Segnala il torneo</button></div>` : ''}</div>`;
 }
 async function vRun() {
   await loadLadder();
   const [mt, mm, feed, ob] = await Promise.all([
-    q(sb.from('run_tournaments').select('*').eq('user_id', me.id).gte('created_at', SEASON()).order('created_at', { ascending: false }).limit(40)),
+    q(sb.from('run_tournaments').select('*').eq('user_id', me.id).neq('status', 'removed').gte('created_at', SEASON()).order('created_at', { ascending: false }).limit(40)),
     q(sb.from('run_matches').select('*').eq('user_id', me.id).neq('status', 'removed').gte('created_at', SEASON()).order('round')),
     q(sb.from('run_tournaments').select('*').eq('status', 'active').order('created_at', { ascending: false }).limit(25)),
     rpc('vx_objectives_mine').catch(() => [])]);
@@ -449,7 +449,7 @@ async function vRun() {
 }
 const feedRow = t => `<button class="li" data-rt="${t.id}">${av(t.user_id, '', t.format)}<span class="g"><b>${esc(nick(t.user_id))} <span class="mute">· ${esc(t.store)}</span></b><small style="display:block">${dayIt(t.played_on)} · ${esc(t.format)} · ${esc(t.deck)}${t.placement ? ` · ${t.placement}º` : ''}</small></span><em class="mute">›</em></button>`;
 async function rtSheet(id) {
-  const t = (await q(sb.from('run_tournaments').select('*').eq('id', id)))[0]; if (!t) { toast('Torneo non trovato.', 1); return; }
+  const t = (await q(sb.from('run_tournaments').select('*').eq('id', id)))[0]; if (!t || t.status === 'removed') { toast('Torneo non trovato.', 1); return; }
   const mine = t.user_id === me.id;
   const ms = await q(sb.from(mine ? 'run_matches' : 'run_matches_v').select('*').eq('tournament_id', id).order('round'));
   sheet(`<h3>🏁 Torneo RUN</h3>${tCard(t, ms.filter(m => m.status !== 'removed'), mine)}<p class="mute small" style="margin:10px 0 0">${mine ? 'Le note le vedi solo tu.' : 'Se un risultato non è vero, segnalalo: lo staff controlla e può annullarlo. Le partite RUN non cambiano il tuo Elo.'}</p><button class="btn full" data-close style="margin-top:12px">Chiudi</button>`);
@@ -758,6 +758,9 @@ document.addEventListener('click', e => {
     wkjoin: () => busy(a, async () => { const inSh = !!a.closest('.sh'); const r = await rpc('run_weekly_join', { p_weekly: a.dataset.w }); document.querySelectorAll('.sh').forEach(x => x.remove()); toast(`Iscritto! Siete in ${r.signups} per ${wDay(r.play_on).toLowerCase()}.`); await route(); if (inSh) wkSheet(a.dataset.w); }),
     wkleave: () => { if (confirm('Ritirarti da questo torneo?')) busy(a, async () => { const inSh = !!a.closest('.sh'); await rpc('run_weekly_leave', { p_weekly: a.dataset.w }); document.querySelectorAll('.sh').forEach(x => x.remove()); toast('Iscrizione ritirata.'); await route(); if (inSh) wkSheet(a.dataset.w); }); },
     wkrun: () => { document.querySelectorAll('.sh').forEach(x => x.remove()); newTournament(a.dataset.w); }, wkshare: () => wkShare(a.dataset.w),
+    rtdel: () => { const t = RT.find(x => x.id === a.dataset.t), n = RMM.filter(m => m.tournament_id === a.dataset.t && m.status === 'active').length;
+      if (confirm(`Eliminare il torneo${t ? ' ' + t.store : ''}?${n ? ` ${n === 1 ? 'Anche la sua partita sparisce' : 'Anche le sue ' + n + ' partite spariscono'} e il tuo Elo viene ricalcolato.` : ''} Non si può annullare.`)) busy(a, async () => {
+        const r = await rpc('run_tournament_delete', { p_id: a.dataset.t }); document.querySelectorAll('.sh').forEach(x => x.remove()); toast(r.matches ? `Torneo eliminato: ora hai ${r.elo} Elo in ${r.format}.` : 'Torneo eliminato.'); await route(); }); },
     rtnew: () => newTournament(), rmadd: () => matchSheet(a.dataset.t), rtplace: () => placeSheet(a.dataset.t),
     rmdel: () => { if (confirm('Togliere questa partita? Il tuo Elo verrà ricalcolato.')) busy(a, async () => { const r = await rpc('run_match_remove', { p_id: a.dataset.m2 }); toast('Partita tolta: ora hai ' + r.elo + ' Elo.'); document.querySelectorAll('.sh').forEach(x => x.remove()); await route(); }); },
     rtrep: () => runReport(a.dataset.t, null), rmrep: () => runReport(null, a.dataset.m2),

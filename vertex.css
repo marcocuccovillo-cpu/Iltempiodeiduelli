@@ -360,3 +360,4 @@ h2.sec.rkh{font-family:var(--disp);letter-spacing:.22em}h2.sec.rkh span{text-sha
 .aff .n{font-size:.86rem;margin-left:8px}.aff .n b{font:700 1.25rem var(--disp);color:var(--tx)}.aff .n small{color:var(--mu)}.aff>small{margin-left:auto;font-size:.74rem}
 .capb{height:5px;margin-top:8px;background:rgba(62,240,255,.08);overflow:hidden}.capb i{display:block;height:100%;background:linear-gradient(90deg,#8a6bff,#3ef0ff);box-shadow:0 0 8px #3ef0ff}
 .wk .wa2{margin-top:10px;align-items:center;gap:8px}.wk .wa2:empty{display:none}
+.runt .rdel{display:block;margin:12px auto 0;background:none;border:0;color:var(--bad);font-size:.8rem;opacity:.85;cursor:pointer;padding:6px}
